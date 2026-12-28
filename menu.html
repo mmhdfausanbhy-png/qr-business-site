@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251d">
+<meta name="description" content="เมนู QR BUSINESS ตัวอย่างสำหรับร้านอาหารและร้านค้าทั่วไป">
+<title>QR BUSINESS | Catalog Demo</title>
+<style>
+:root{--bg:#10251d;--card:#19372b;--gold:#d8b878;--white:#f8f5ed;--muted:#bdc9bf;--line:#ffffff20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{touch-action:manipulation;cursor:pointer}
+.wrap{max-width:1080px;margin:auto;padding:0 18px}
+header{height:66px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand{color:var(--gold);font-weight:900;letter-spacing:2px;text-decoration:none}
+.pill,.add,.submit,.qty button{background:var(--gold);color:#17251c;border:0;border-radius:9px;padding:10px 14px;font-weight:800}
+.hero{padding:28px 0 18px}.hero small{color:var(--gold);letter-spacing:3px}.hero h1{font-size:clamp(27px,5vw,36px);margin:7px 0}.hero p,.desc{color:var(--muted)}
+.banner{height:180px;border-radius:16px;overflow:hidden;margin-top:15px;background:#244333}.banner img{width:100%;height:100%;object-fit:cover}
+.notice{font-size:12px;color:#ead7ad;border:1px solid #d8b87866;padding:11px 12px;border-radius:9px;margin:14px 0}
+.filters{display:flex;gap:8px;padding:14px 0;overflow-x:auto}.filter{background:transparent;border:1px solid #ffffff50;color:white;padding:9px 15px;border-radius:25px;white-space:nowrap}.filter.active{background:var(--gold);color:#17251c}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.item,.cart{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.item img{display:block;width:100%;height:155px;object-fit:cover;background:#284337}.info{padding:13px}.info h2{font-size:16px;margin:0}.desc{font-size:12px;min-height:35px}.price,.total{color:var(--gold);font-weight:900}.add{width:100%;margin-top:8px}.add:disabled,.qty button:disabled{opacity:.5;cursor:not-allowed}
+.cart{padding:18px;margin:28px 0}.cart h2{margin-top:0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.qty{display:flex;gap:8px;align-items:center}.qty button{min-width:35px;padding:7px 10px}
+.field{display:block;color:var(--muted);margin:12px 0 5px;font-size:13px}input{width:100%;padding:12px;border:1px solid #ffffff40;background:#10251d;color:white;border-radius:8px}
+.submit{width:100%;margin-top:14px}.total{text-align:right;font-size:20px;margin:14px 0}.feedback{color:#a9c9ae;font-size:13px;margin-top:10px;min-height:22px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.item img{height:125px}.info{padding:10px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="index.html">QR BUSINESS</a>
+  <button class="pill" type="button" id="view-cart">ตะกร้า <span id="count">0</span></button>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <small>PREMIUM DIGITAL CATALOG</small>
+    <h1>แค็ตตาล็อกตัวอย่าง</h1>
+    <p>ทดลองเลือกอาหาร เครื่องดื่ม และสินค้าทั่วไปในประสบการณ์ QR BUSINESS</p>
+    <div class="banner"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1200&q=85" alt="ภาพอาหารจัดเสิร์ฟ" fetchpriority="high"></div>
+  </section>
+  <div class="notice" role="note"><strong>DEMO ONLY:</strong> ข้อมูลจำลองจะถูกเก็บใน Local Storage ของเบราว์เซอร์นี้เท่านั้น ไม่ได้ส่งไปยังร้านค้า ไม่มีการชำระเงิน โปรดใช้ข้อมูลสมมติเท่านั้น</div>
+  <div class="filters" role="group" aria-label="กรองหมวดสินค้า">
+    <button class="filter active" type="button" data-cat="all" aria-pressed="true">ทั้งหมด</button>
+    <button class="filter" type="button" data-cat="food" aria-pressed="false">อาหาร</button>
+    <button class="filter" type="button" data-cat="drink" aria-pressed="false">เครื่องดื่ม</button>
+    <button class="filter" type="button" data-cat="retail" aria-pressed="false">สินค้าทั่วไป</button>
+  </div>
+  <section class="grid" id="products" aria-label="รายการสินค้า"></section>
+  <section class="cart" id="cartbox" aria-labelledby="cart-title">
+    <h2 id="cart-title">ตะกร้าของคุณ</h2>
+    <div id="cart">ยังไม่มีสินค้า</div>
+    <div class="total" id="total">รวม 0 บาท</div>
+    <label class="field" for="customer">หมายเลขโต๊ะ / รหัสลูกค้าทดลอง</label>
+    <input id="customer" maxlength="30" autocomplete="off" placeholder="เช่น A01">
+    <label class="field" for="note">หมายเหตุ (ไม่บังคับ)</label>
+    <input id="note" maxlength="160" autocomplete="off" placeholder="เช่น ไม่ใส่ผัก">
+    <button class="submit" type="button" id="order">บันทึกคำสั่งซื้อ (ทดลอง)</button>
+    <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<footer>QR BUSINESS · เมนูตัวอย่างเท่านั้น · ไม่ใช่ระบบรับออเดอร์จริง</footer>
+<script>
+'use strict';
+const PRODUCTS_KEY = 'qr-business-products-v1';
+const ORDERS_KEY = 'qr-business-orders-v1';
+const defaultProducts = [
+  {id:1,name:'ข้าวกะเพราไก่',price:55,type:'food',desc:'เมนูอาหารจานเดียว',img:'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=85'},
+  {id:2,name:'ข้าวผัดไก่',price:50,type:'food',desc:'ข้าวผัดหอมกรุ่น',img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=700&q=85'},
+  {id:3,name:'แซนด์วิชทูน่า',price:45,type:'food',desc:'มื้อเบา ๆ',img:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=700&q=85'},
+  {id:4,name:'ชาไทย',price:35,type:'drink',desc:'ชาไทยเย็น',img:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=700&q=85'},
+  {id:5,name:'กาแฟ',price:45,type:'drink',desc:'กาแฟหอมเข้ม',img:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=85'},
+  {id:6,name:'น้ำเปล่า',price:10,type:'drink',desc:'น้ำดื่มเย็น',img:'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=700&q=85'},
+  {id:7,name:'สมุดโน้ต',price:35,type:'retail',desc:'ตัวอย่างสินค้าเครื่องเขียน',img:'https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=700&q=85'},
+  {id:8,name:'ชุดเครื่องเขียน',price:59,type:'retail',desc:'ตัวอย่างสินค้าทั่วไป',img:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=85'},
+  {id:9,name:'กระเป๋าผ้า',price:89,type:'retail',desc:'ตัวอย่างสินค้าไลฟ์สไตล์',img:'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=700&q=85'}
+];
+const fallbackImage = 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=700&q=85';
+const money = new Intl.NumberFormat('th-TH',{maximumFractionDigits:2});
+function readArray(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : fallback;
+  } catch (error) {
+    return fallback;
+  }
+}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, function(char) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];
+  });
+}
+function normalizeProducts(raw) {
+  const seen = new Set();
+  const clean = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const id = String(item.id ?? '').trim();
+    const name = String(item.name ?? '').trim();
+    const price = Number(item.price);
+    const type = String(item.type ?? '');
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || seen.has(id)) continue;
+    if (!name || name.length > 80 || !Number.isFinite(price) || price < 0 || price > 1000000) continue;
+    if (!['food','drink','retail'].includes(type)) continue;
+    const image = typeof item.img === 'string' && /^https:\/\//i.test(item.img) ? item.img : fallbackImage;
+    seen.add(id);
+    clean.push({
+      id:id,
+      name:name,
+      price:price,
+      type:type,
+      desc:String(item.desc ?? '').slice(0,160),
+      img:image,
+      active:item.active !== false
+    });
+  }
+  return clean;
+}
+function getProducts() {
+  const saved = readArray(PRODUCTS_KEY, defaultProducts);
+  const clean = normalizeProducts(saved);
+  return clean.length ? clean.filter(function(product){return product.active;}) : defaultProducts;
+}
+function typeLabel(type) {
+  return type === 'food' ? 'อาหาร' : type === 'drink' ? 'เครื่องดื่ม' : 'สินค้าทั่วไป';
+}
+let cart = Object.create(null);
+let currentCategory = 'all';
+function renderProducts() {
+  const products = getProducts().filter(function(product) {
+    return currentCategory === 'all' || product.type === currentCategory;
+  });
+  const target = document.getElementById('products');
+  target.innerHTML = products.map(function(product) {
+    return '<article class="item">' +
+      '<img src="' + escapeHtml(product.img) + '" alt="' + escapeHtml(product.name) + '" loading="lazy">' +
+      '<div class="info"><h2>' + escapeHtml(product.name) + '</h2>' +
+      '<div class="desc">' + escapeHtml(product.desc || typeLabel(product.type)) + '</div>' +
+      '<div class="price">' + money.format(product.price) + ' บาท</div>' +
+      '<button class="add" type="button" data-add="' + escapeHtml(product.id) + '">เพิ่มลงตะกร้า</button></div></article>';
+  }).join('') || '<p>ไม่มีสินค้าในหมวดนี้</p>';
+}
+function currentCartRows() {
+  const products = getProducts();
+  return Object.keys(cart).map(function(id) {
+    const product = products.find(function(item){return item.id === id;});
+    const quantity = Number(cart[id]);
+    return product && Number.isInteger(quantity) && quantity > 0
+      ? {product:product,quantity:quantity}
+      : null;
+  }).filter(Boolean);
+}
+function renderCart() {
+  const rows = currentCartRows();
+  const count = rows.reduce(function(sum,row){return sum + row.quantity;},0);
+  const total = rows.reduce(function(sum,row){return sum + row.product.price * row.quantity;},0);
+  document.getElementById('count').textContent = String(count);
+  document.getElementById('cart').innerHTML = rows.map(function(row) {
+    return '<div class="row"><span>' + escapeHtml(row.product.name) + ' × ' + row.quantity + '</span>' +
+      '<span class="qty"><button type="button" data-id="' + escapeHtml(row.product.id) + '" data-d="-1" aria-label="ลดจำนวน">−</button>' +
+      '<span>' + row.quantity + '</span>' +
+      '<button type="button" data-id="' + escapeHtml(row.product.id) + '" data-d="1" aria-label="เพิ่มจำนวน" ' +
+      (row.quantity >= 50 ? 'disabled' : '') + '>+</button></span></div>';
+  }).join('') || 'ยังไม่มีสินค้า';
+  document.getElementById('total').textContent = 'รวม ' + money.format(total) + ' บาท';
+}
+function feedback(message) {
+  document.getElementById('feedback').textContent = message;
+}
+document.getElementById('view-cart').addEventListener('click',function() {
+  document.getElementById('cartbox').scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('products').addEventListener('click',function(event) {
+  const button = event.target.closest('[data-add]');
+  if (!button) return;
+  const product = getProducts().find(function(item){return item.id === button.dataset.add;});
+  if (!product) return;
+  const existing = Number(cart[product.id] || 0);
+  if (existing >= 50) { feedback('สินค้าหนึ่งรายการเพิ่มได้ไม่เกิน 50 ชิ้นในการทดลอง'); return; }
+  cart[product.id] = existing + 1;
+  feedback('');
+  renderCart();
+});
+document.getElementById('cart').addEventListener('click',function(event) {
+  const button = event.target.closest('[data-id]');
+  if (!button) return;
+  const id = button.dataset.id;
+  const next = Number(cart[id] || 0) + Number(button.dataset.d);
+  if (next <= 0) delete cart[id];
+  else if (next <= 50) cart[id] = next;
+  renderCart();
+});
+document.querySelector('.filters').addEventListener('click',function(event) {
+  const button = event.target.closest('[data-cat]');
+  if (!button) return;
+  currentCategory = button.dataset.cat;
+  document.querySelectorAll('.filter').forEach(function(item) {
+    const active = item === button;
+    item.classList.toggle('active',active);
+    item.setAttribute('aria-pressed',String(active));
+  });
+  renderProducts();
+});
+document.getElementById('order').addEventListener('click',function() {
+  const rows = currentCartRows();
+  const customer = document.getElementById('customer').value.trim();
+  const note = document.getElementById('note').value.trim();
+  if (!rows.length) { feedback('กรุณาเลือกสินค้าก่อน'); return; }
+  if (!customer) { feedback('กรุณากรอกรหัสโต๊ะหรือรหัสลูกค้าทดลอง'); return; }
+  if (customer.length > 30 || note.length > 160) { feedback('กรุณาตรวจสอบความยาวของข้อมูล'); return; }
+  const items = rows.map(function(row) {
+    return {id:row.product.id,name:row.product.name,price:row.product.price,quantity:row.quantity};
+  });
+  const total = items.reduce(function(sum,item){return sum + item.price * item.quantity;},0);
+  const order = {
+    id:'DEMO-' + Date.now().toString(36).toUpperCase(),
+    customer:customer,
+    note:note,
+    items:items,
+    total:total,
+    status:'demo-only',
+    createdAt:new Date().toISOString()
+  };
+  try {
+    const existing = readArray(ORDERS_KEY,[]);
+    const orders = [order].concat(existing.slice(0,49));
+    localStorage.setItem(ORDERS_KEY,JSON.stringify(orders));
+    cart = Object.create(null);
+    renderCart();
+    feedback('บันทึกรายการจำลอง ' + order.id + ' ในเบราว์เซอร์นี้แล้ว — ไม่ได้ส่งถึงร้านจริง');
+    document.getElementById('note').value = '';
+  } catch (error) {
+    feedback('บันทึกไม่สำเร็จ พื้นที่จัดเก็บของเบราว์เซอร์อาจเต็ม');
+  }
+});
+window.addEventListener('storage',function(event) {
+  if (event.key === PRODUCTS_KEY) { renderProducts(); renderCart(); }
+});
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
