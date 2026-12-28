@@ -119,9 +119,15 @@ function normalizeProducts(raw) {
   return clean;
 }
 function getProducts() {
-  const saved = readArray(PRODUCTS_KEY, defaultProducts);
-  const clean = normalizeProducts(saved);
-  return clean.length ? clean.filter(function(product){return product.active;}) : defaultProducts;
+  try {
+    const saved = localStorage.getItem(PRODUCTS_KEY);
+    if (saved === null) return defaultProducts;
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return defaultProducts;
+    return normalizeProducts(parsed).filter(function(product){return product.active;});
+  } catch (error) {
+    return defaultProducts;
+  }
 }
 function typeLabel(type) {
   return type === 'food' ? 'อาหาร' : type === 'drink' ? 'เครื่องดื่ม' : 'สินค้าทั่วไป';
