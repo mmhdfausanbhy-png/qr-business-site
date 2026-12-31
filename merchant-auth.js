@@ -178,8 +178,7 @@ form.addEventListener("submit", async (event) => {
         return;
       }
 
-      showMessage("ส่งอีเมลยืนยันแล้ว กรุณาเปิดกล่องจดหมายและกดลิงก์ยืนยันก่อนเข้าสู่ระบบ", "success");
-      setMode("signin");
+      setMode("signin", "ส่งอีเมลยืนยันแล้ว กรุณาเปิดกล่องจดหมายและกดลิงก์ยืนยันก่อนเข้าสู่ระบบ");
       return;
     }
 
@@ -188,8 +187,7 @@ form.addEventListener("submit", async (event) => {
         redirectTo: authCallbackUrl()
       });
       if (error) throw error;
-      showMessage("หากอีเมลนี้มีบัญชีอยู่ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปม", "success");
-      setMode("signin");
+      setMode("signin", "หากอีเมลนี้มีบัญชีอยู่ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปม");
       return;
     }
 
