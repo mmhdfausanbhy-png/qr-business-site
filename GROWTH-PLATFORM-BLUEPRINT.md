@@ -5,6 +5,15 @@ One merchant workspace combining QR Storefront, AI Content Studio, Sales Analyti
 
 The core loop is: product data → content/campaign → trackable QR or link → customer visit → order → sales/profit analysis → next recommendation.
 
+## Implementation status — 31 Dec 2026
+
+- Phase 0: the static front-end prototype exists. Its metrics and campaign data remain demo-only.
+- Phase 1: the first merchant database migration, tenant-scoped RLS policies, private product-cost table, local Supabase configuration, and pgTAP test suite have been added to the development branch.
+- The GitHub Actions workflow has passed Supabase configuration validation. The local database startup, migration application, and pgTAP execution are still pending confirmation.
+- No hosted Supabase project is connected. No real merchant account, order, customer, or payment data is being stored.
+
+The next implementation gate is to pass local database migrations and RLS tests, then build Supabase Auth and the owner-facing store setup/product-management screens. Do not merge or deploy the database foundation until those checks pass.
+
 ## Differentiators
 - Closed-loop campaign attribution: campaign-specific QR/link codes connect each promotion to scans, product views, carts, orders and revenue.
 - Gross-profit awareness: save product cost as well as selling price; report gross profit and gross margin, not revenue alone.
