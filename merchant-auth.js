@@ -150,7 +150,7 @@ form.addEventListener("submit", async (event) => {
   const password = passwordInput.value;
   const confirmPassword = confirmInput.value;
 
-  if ((mode === "signin" || mode === "signup" || mode === "forgot") &&
+  if ((mode === "signin" || mode === "signup" || mode === "forgot" || mode === "resend") &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showMessage("กรุณากรอกอีเมลให้ถูกต้อง", "error");
     emailInput.focus();
