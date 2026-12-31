@@ -8,13 +8,15 @@ The core loop is: product data → content/campaign → trackable QR or link →
 ## Implementation status — 31 Dec 2026
 
 - Phase 0: the static front-end prototype exists. Its metrics and campaign data remain demo-only.
-- Phase 1: the first merchant database migration, tenant-scoped RLS policies, private product-cost table, local Supabase configuration, and pgTAP test suite have been added to the development branch.
-- GitHub Actions has successfully validated the Supabase config, started a local Supabase stack, and applied the migration to a fresh local database.
-- The latest successful database-quality run completed the pgTAP suite: **29 tests passed, 0 failures** (`Files=1, Tests=29, Result: PASS`).
-- An earlier test run exposed a quoting error in three test statements; the statements were corrected, and the subsequent run passed.
+- Phase 1 database foundation: merchant tables, tenant-scoped RLS, private product-cost storage, local Supabase configuration, and pgTAP suite are implemented.
+- The database-quality workflow has passed a fresh local Supabase startup, migration reset, and all **29 pgTAP tests** (`Files=1, Tests=29, Result: PASS`).
+- Merchant account UI is now implemented: email sign-up, sign-in, email confirmation callback, password recovery, session-aware routing, and local browser client setup.
+- Merchant Workspace is implemented for verified session checks, membership-scoped store listing, and store creation through the `create_business` RPC.
+- A separate local-only Supabase config file is excluded from Git; browser code uses a publishable key only.
+- Current CI also syntax-checks the browser modules and runs static merchant-auth wiring/security smoke checks. The latest run for these new changes is pending.
 - No hosted Supabase project is connected. No real merchant account, order, customer, or payment data is being stored.
 
-The next implementation gate is to pass local database migrations and RLS tests, then build Supabase Auth and the owner-facing store setup/product-management screens. Do not merge or deploy the database foundation until those checks pass.
+The next gate is to pass the new authentication CI checks, configure a Development Supabase project, and run the full sign-up/confirm/sign-in/recovery/store-creation journey before adding product CRUD. Do not merge or deploy Production at this stage.
 
 ## Differentiators
 - Closed-loop campaign attribution: campaign-specific QR/link codes connect each promotion to scans, product views, carts, orders and revenue.
