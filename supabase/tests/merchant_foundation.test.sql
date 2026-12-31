@@ -1,6 +1,6 @@
 begin;
 
-select plan(26);
+select plan(28);
 
 select has_table('public', 'businesses', 'merchant stores table exists');
 select has_table('public', 'business_memberships', 'merchant memberships table exists');
@@ -49,6 +49,20 @@ values
 
 insert into public.product_costs (business_id, product_id, cost_amount)
 values ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-00000000000a', 25.00);
+
+select throws_ok(
+  $insert into public.products (business_id, category_id, name, price)
+    values ('10000000-0000-0000-0000-00000000000a',
+            '20000000-0000-0000-0000-00000000000b', 'Wrong category', 9.00);$,
+  '23503',
+  null,
+  'a product cannot use a category owned by another store'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.business_memberships', 'INSERT'),
+  'authenticated users cannot write memberships directly'
+);
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
