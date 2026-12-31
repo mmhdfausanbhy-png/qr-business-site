@@ -36,7 +36,7 @@ This remains a development foundation only. No hosted or production database has
 
 This is a static front-end demonstration, not a live ordering service. Demo orders are stored only in the visitor's browser Local Storage. They are not sent to a store and do not synchronize across devices.
 
-Please use sample information only. Do not enter personal information, passwords, or payment details. No payment processing is connected.
+On the `menu.html` demo, use sample information only; do not enter customer details, passwords, or payment information there. The separate merchant account pages are designed for Supabase Auth credentials after a project has been configured. No payment processing is connected.
 
 The sample catalog illustrates both restaurant products and general retail items. The merchant account screens and store-creation flow are implemented but require a Supabase project and local configuration before use. Product management screens, staff invitations, production order delivery, and production analytics are not connected.
 
