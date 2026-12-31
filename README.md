@@ -9,13 +9,28 @@ A mobile-first, static website concept for QR menus and digital product catalogs
 
 ## Run locally
 
-Open `index.html` in a modern web browser, then select **ดูเมนูตัวอย่าง** to try the catalog. No build tools or package installation are required.
+Serve the repository over HTTP so browser modules work, for example:
+
+```bash
+python -m http.server 5500
+```
+
+Open `http://127.0.0.1:5500/index.html` to try the static catalog demo. To test merchant accounts locally, start Supabase, create the ignored `supabase-config.js` from the example, and follow [Merchant Authentication Setup](docs/AUTH-SETUP.md).
+
+## Merchant accounts and workspace
+
+- `merchant-auth.html` — email sign-up, sign-in, email confirmation callback, forgot password, and password recovery.
+- `merchant-dashboard.html` — protected merchant workspace, membership-based store list, and store creation through the database RPC.
+- `supabase-client.js` — shared Supabase client; browser config is read from a local, ignored `supabase-config.js`.
+- `merchant.css` — responsive account and workspace styling.
+
+See [Merchant Authentication Setup](docs/AUTH-SETUP.md) before connecting a Supabase project. The account UI is implemented, but no hosted project is configured and no real account flow has been tested against a hosted service.
 
 ## Merchant database foundation
 
-The `supabase/migrations` folder contains the first tenant-scoped merchant schema, with Row Level Security and role-based access for owners, managers, and staff. The pgTAP test file is in `supabase/tests/merchant_foundation.test.sql`.
+The `supabase/migrations` folder contains the tenant-scoped merchant schema, with Row Level Security and roles for owners, managers, and staff. The pgTAP test file is `supabase/tests/merchant_foundation.test.sql`. GitHub Actions has verified the migration on a fresh local database and all 29 database tests passed.
 
-This is a development foundation only. It has not been connected to a hosted Supabase project or applied to a live database. See [Merchant Platform Foundation](docs/MERCHANT-PLATFORM-FOUNDATION.md) for the data model, security boundaries, and local validation steps.
+This remains a development foundation only. No hosted or production database has been changed. See [Merchant Platform Foundation](docs/MERCHANT-PLATFORM-FOUNDATION.md) for the data model and security boundaries.
 
 ## Important demo limitations
 
@@ -23,7 +38,7 @@ This is a static front-end demonstration, not a live ordering service. Demo orde
 
 Please use sample information only. Do not enter personal information, passwords, or payment details. No payment processing is connected.
 
-The sample catalog illustrates both restaurant products and general retail items. Product management, store accounts, role permissions, a live database, production order delivery, and an authenticated store dashboard are not connected.
+The sample catalog illustrates both restaurant products and general retail items. The merchant account screens and store-creation flow are implemented but require a Supabase project and local configuration before use. Product management screens, staff invitations, production order delivery, and production analytics are not connected.
 
 Product photos currently load from third-party Unsplash image URLs. Their licensing, commercial-use suitability, and long-term availability must be reviewed and cleared before commercial use.
 
