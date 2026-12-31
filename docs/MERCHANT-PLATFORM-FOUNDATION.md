@@ -53,20 +53,21 @@
 
 ## 5. วิธีตรวจสอบในเครื่องพัฒนา
 
-ต้องมี Supabase CLI และ Docker ที่ใช้งานได้ก่อน แล้วรันในโฟลเดอร์ Repository:
+Repository มี `supabase/config.toml` แล้ว ต้องมี Supabase CLI และ Docker ที่ใช้งานได้ จากนั้นเปิด Terminal ในโฟลเดอร์ Repository และรัน:
 
 ```bash
-supabase init
+supabase config validate
 supabase start
 supabase db reset
 supabase test db
 ```
 
-- `supabase db reset` ใช้ตรวจว่า migration ใช้สร้าง schema ใน local database ได้
-- `supabase test db` ใช้รันชุดทดสอบใน `supabase/tests/merchant_foundation.test.sql`
+- `supabase config validate` ตรวจไฟล์ตั้งค่าโครงการ
+- `supabase db reset` สร้าง local database ใหม่และรัน migration ทั้งหมด
+- `supabase test db` รัน pgTAP tests ใน `supabase/tests/merchant_foundation.test.sql`
 - ควรแก้ทุก test ที่ล้มเหลวก่อนพัฒนา frontend หรือเชื่อมฐานข้อมูลระยะไกล
 
-ถ้า `supabase init` แจ้งว่ามีไฟล์ตั้งค่าอยู่แล้ว ให้ตรวจ `supabase/config.toml` ก่อน ไม่ต้องเขียนทับไฟล์ที่มีอยู่
+Workflow `.github/workflows/database-quality.yml` จะตรวจ configuration, เริ่ม local Supabase, รัน migration และทดสอบฐานข้อมูลใน Pull Request ที่มีการเปลี่ยนไฟล์ภายใต้ `supabase/`
 
 ## 6. ก่อนเชื่อมฐานข้อมูลออนไลน์
 
