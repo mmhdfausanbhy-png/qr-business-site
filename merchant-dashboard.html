@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1914">
+  <meta name="description" content="แดชบอร์ดจัดการร้านค้า QR BUSINESS">
+  <title>แดชบอร์ดร้านค้า | QR BUSINESS</title>
+  <link rel="stylesheet" href="merchant.css">
+</head>
+<body>
+  <header class="merchant-wrap merchant-header">
+    <a class="merchant-brand" href="index.html">QR <span>BUSINESS</span></a>
+    <div class="merchant-header-actions">
+      <a class="merchant-link" href="index.html">หน้าหลัก</a>
+      <button class="merchant-secondary" id="sign-out" type="button">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main class="merchant-wrap merchant-main">
+    <div class="merchant-eyebrow">MERCHANT WORKSPACE</div>
+    <h1 class="merchant-title">แดชบอร์ดร้านค้า</h1>
+    <p class="merchant-subtitle">จัดการร้านที่บัญชีนี้ได้รับสิทธิ์ ข้อมูลแต่ละร้านถูกจำกัดด้วยสิทธิ์ฝั่งฐานข้อมูล</p>
+
+    <div class="merchant-grid">
+      <section class="merchant-panel">
+        <h2>ร้านค้าของฉัน</h2>
+        <p class="merchant-user-email" id="current-user">กำลังตรวจสอบบัญชี…</p>
+        <div class="merchant-message" id="dashboard-message" role="status" aria-live="polite"></div>
+        <div class="merchant-store-list" id="store-list" aria-live="polite">
+          <div class="merchant-loading">กำลังโหลดข้อมูลร้าน…</div>
+        </div>
+        <div class="merchant-config-help" id="config-help" hidden>
+          <strong>ยังไม่ได้เชื่อม Supabase</strong><br>
+          คัดลอก <code>supabase-config.example.js</code> เป็น <code>supabase-config.js</code>
+          และใส่ Project URL กับ Publishable key ก่อนใช้งาน
+          <br><a href="docs/AUTH-SETUP.md">อ่านคู่มือการตั้งค่า</a>
+        </div>
+      </section>
+
+      <section class="merchant-panel">
+        <h2>สร้างร้านใหม่</h2>
+        <p class="merchant-small-note">ผู้สร้างจะได้รับบทบาท Owner โดยอัตโนมัติผ่านฟังก์ชันฐานข้อมูล ไม่สามารถเลือกบทบาทให้ตัวเองจากหน้าเว็บได้</p>
+        <form id="create-store-form">
+          <label class="merchant-field" for="store-name">ชื่อร้าน</label>
+          <input class="merchant-input" id="store-name" name="name" maxlength="100"
+            placeholder="เช่น Rizkee Cafe" autocomplete="organization" required>
+
+          <label class="merchant-field" for="store-slug">รหัสลิงก์ร้าน (ภาษาอังกฤษ)</label>
+          <input class="merchant-input" id="store-slug" name="slug" maxlength="48"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="เช่น rizkee-cafe-a1b2" required>
+          <p class="merchant-small-note">ใช้ a-z ตัวเลข และขีดกลางเท่านั้น ระบบจะสร้างรหัสแนะนำให้เมื่อกรอกชื่อร้าน</p>
+
+          <label class="merchant-field" for="store-type">ประเภทร้าน</label>
+          <select class="merchant-select" id="store-type" name="type">
+            <option value="restaurant">ร้านอาหาร</option>
+            <option value="cafe">คาเฟ่ / เครื่องดื่ม</option>
+            <option value="retail">ร้านค้าทั่วไป</option>
+            <option value="service">ธุรกิจบริการ</option>
+            <option value="other">อื่น ๆ</option>
+          </select>
+
+          <button class="merchant-primary" id="create-store-submit" type="submit">สร้างร้านค้า</button>
+        </form>
+        <div class="merchant-message" id="create-store-message" role="status" aria-live="polite"></div>
+        <hr class="merchant-divider">
+        <p class="merchant-small-note">ขณะนี้ระบบจัดการโปรไฟล์และสินค้าเชื่อมฐานข้อมูลอยู่ในขั้นพัฒนาต่อ หน้าร้านสาธารณะและการรับออเดอร์จริงยังไม่เปิดใช้</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="merchant-footer">QR BUSINESS · Merchant Workspace · ใช้ข้อมูลร้านภายใต้สิทธิ์บัญชีของคุณเท่านั้น</footer>
+  <script type="module" src="merchant-dashboard.js"></script>
+</body>
+</html>
