@@ -13,6 +13,7 @@ const configHelp = document.getElementById("config-help");
 
 let currentUser = null;
 let slugWasEdited = false;
+let isCreatingStore = false;
 
 function message(target, text, kind = "success") {
   target.textContent = text;
@@ -21,7 +22,8 @@ function message(target, text, kind = "success") {
 }
 
 function setFormBusy(busy) {
-  createButton.disabled = busy || !isSupabaseConfigured;
+  isCreatingStore = busy;
+  createButton.disabled = busy || !isSupabaseConfigured || !currentUser;
   createButton.textContent = busy ? "กำลังสร้างร้าน…" : "สร้างร้านค้า";
 }
 
@@ -138,7 +140,7 @@ slugInput.addEventListener("input", () => {
 
 createForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!isSupabaseConfigured || !currentUser) return;
+  if (!isSupabaseConfigured || !currentUser || isCreatingStore) return;
 
   const name = nameInput.value.trim();
   const slug = slugInput.value.trim().toLowerCase();
@@ -208,18 +210,29 @@ if (!isSupabaseConfigured) {
     if (event === "SIGNED_OUT") window.location.replace("merchant-auth.html");
   });
 
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) {
+    currentUserElement.textContent = "ตรวจสอบ session ไม่สำเร็จ";
+    setFormBusy(true);
+    message(dashboardMessage, "ตรวจสอบสถานะบัญชีไม่ได้ กรุณาโหลดหน้านี้อีกครั้ง", "error");
+  } else if (!sessionData.session) {
     window.location.replace("merchant-auth.html");
   } else {
-    currentUser = data.user;
-    currentUserElement.textContent = currentUser.email || "บัญชีที่เข้าสู่ระบบ";
-    setFormBusy(false);
-    try {
-      await loadStores();
-    } catch (error) {
-      storeList.replaceChildren();
-      message(dashboardMessage, "โหลดข้อมูลร้านไม่ได้ กรุณาเข้าสู่ระบบใหม่และตรวจสอบสิทธิ์ฐานข้อมูล", "error");
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      currentUserElement.textContent = "ยืนยันบัญชีไม่สำเร็จ";
+      setFormBusy(true);
+      message(dashboardMessage, "ไม่สามารถยืนยันบัญชีกับ Supabase ได้ กรุณาตรวจการเชื่อมต่อแล้วโหลดหน้าใหม่", "error");
+    } else {
+      currentUser = data.user;
+      currentUserElement.textContent = currentUser.email || "บัญชีที่เข้าสู่ระบบ";
+      setFormBusy(false);
+      try {
+        await loadStores();
+      } catch (error) {
+        storeList.replaceChildren();
+        message(dashboardMessage, "โหลดข้อมูลร้านไม่ได้ กรุณาตรวจสอบสิทธิ์ RLS และการเชื่อมต่อฐานข้อมูล", "error");
+      }
     }
   }
 }
