@@ -30,14 +30,18 @@ const configExample = read("supabase-config.example.js");
 const ignore = read(".gitignore");
 const workflow = read(".github/workflows/database-quality.yml");
 
-for (const method of ["signUp(", "signInWithPassword(", "resetPasswordForEmail(", "updateUser(", "getSession(", "onAuthStateChange("]) {
+for (const method of ["signUp(", "signInWithPassword(", "resetPasswordForEmail(", "resend(", "updateUser(", "getSession(", "onAuthStateChange("]) {
   assert.ok(auth.includes(method), "Authentication flow is missing " + method);
 }
+assert.ok(auth.includes("resendLink"), "The UI must expose confirmation-email resend");
+assert.ok(auth.includes("passwordInput.value = \"\""), "Password fields must be cleared when changing auth modes");
+assert.ok(read("merchant-auth.html").includes('id="resend-link"'), "Auth page is missing the resend-confirmation control");
 for (const method of ["getUser(", "business_memberships", 'rpc("create_business"', 'signOut({ scope: "local" })']) {
   assert.ok(dashboard.includes(method), "Merchant workspace is missing " + method);
 }
 assert.ok(dashboard.includes('.eq("user_id", currentUser.id)'), "Membership query must be scoped to the verified user");
 assert.ok(dashboard.includes("isCreatingStore"), "Store creation must prevent duplicate submissions");
+assert.ok(dashboard.includes("window.location.replace(\"merchant-auth.html\")"), "Protected dashboard must redirect unauthenticated users");
 assert.ok(client.includes("@supabase/supabase-js@2.121.0"), "Supabase SDK must be version-pinned");
 assert.ok(client.includes("persistSession: true") && client.includes("autoRefreshToken: true"), "Session persistence and refresh must be enabled");
 assert.ok(configExample.includes("sb_publishable_"), "Browser config example must use a publishable key");
