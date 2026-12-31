@@ -29,7 +29,7 @@ create table public.businesses (
 create unique index businesses_slug_uidx on public.businesses (slug);
 create table public.business_memberships (
   business_id uuid not null references public.businesses(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete restrict,
   role text not null check (role in ('owner', 'manager', 'staff')),
   created_at timestamptz not null default now(),
   primary key (business_id, user_id)
