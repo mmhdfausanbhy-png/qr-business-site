@@ -1,0 +1,41 @@
+name: Database quality checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/database-quality.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/database-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Validate Supabase configuration
+        run: supabase config validate
+
+      - name: Start local Supabase stack
+        run: supabase start
+
+      - name: Apply migrations to local database
+        run: supabase db reset
+
+      - name: Run database and RLS tests
+        run: supabase test db
