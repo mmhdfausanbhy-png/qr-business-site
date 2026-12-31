@@ -1,6 +1,6 @@
 begin;
 
-select plan(28);
+select plan(29);
 
 select has_table('public', 'businesses', 'merchant stores table exists');
 select has_table('public', 'business_memberships', 'merchant memberships table exists');
@@ -65,7 +65,7 @@ select ok(
 );
 
 set local role authenticated;
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 
 select is(
   (select count(*)::integer from public.businesses where id = '10000000-0000-0000-0000-00000000000a'),
@@ -100,7 +100,10 @@ select throws_ok(
   'owner cannot write products into another store'
 );
 
-select public.create_business('Second Shop A', 'second-shop-a', 'retail');
+select ok(
+  public.create_business('Second Shop A', 'second-shop-a', 'retail') is not null,
+  'create_business returns the new store ID'
+);
 select is(
   (select count(*)::integer from public.businesses where slug = 'second-shop-a'),
   1,
@@ -117,7 +120,7 @@ select is(
   'create_business atomically assigns the caller as owner'
 );
 
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000d', true);
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 select is(
   (select count(*)::integer from public.products where business_id = '10000000-0000-0000-0000-00000000000a'),
   1,
@@ -137,7 +140,7 @@ select throws_ok(
   'staff cannot write private product cost data'
 );
 
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select is(
   (select count(*)::integer from public.businesses where id = '10000000-0000-0000-0000-00000000000b'),
   1,
@@ -146,7 +149,7 @@ select is(
 
 reset role;
 set local role anon;
-select set_config('request.jwt.claim.sub', '', true);
+set local request.jwt.claim.sub = '';
 select is(
   (select count(*)::integer from public.businesses where id = '10000000-0000-0000-0000-00000000000c'),
   1,
