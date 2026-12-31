@@ -46,6 +46,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;color:var(--muted);f
 <section class="section" id="campaigns"><div class="section-head"><div><div class="eyebrow">CAMPAIGN ATTRIBUTION</div><h2>วัดผลว่าโพสต์ไหนพาลูกค้ามา</h2><p>ตัวอย่างแคมเปญแยกตามแหล่งที่มา ในระบบจริงแต่ละแคมเปญจะมี QR Code หรือลิงก์ติดตามของตัวเอง</p></div></div>
 <article class="panel table-wrap"><table><thead><tr><th>แหล่งที่มา</th><th>สแกน / คลิก</th><th>ออเดอร์</th><th>อัตราสั่งซื้อ</th><th>ยอดขาย</th></tr></thead><tbody><tr><td><strong>QR หน้าร้าน</strong></td><td>1,240</td><td>155</td><td>12.5%</td><td>฿18,600</td></tr><tr><td><strong>Facebook Post</strong></td><td>860</td><td>74</td><td>8.6%</td><td>฿9,250</td></tr><tr><td><strong>Instagram Story</strong></td><td>530</td><td>42</td><td>7.9%</td><td>฿5,880</td></tr></tbody></table></article></section>
 
+<section class="section" id="demo-orders"><div class="section-head"><div><div class="eyebrow">LOCAL DEMO ORDERS</div><h2>รายการสั่งซื้อทดลอง</h2><p>แสดงเฉพาะรายการทดลองที่บันทึกจากหน้าเมนูบนเบราว์เซอร์และอุปกรณ์เดียวกัน ไม่ใช่คำสั่งซื้อหรือยอดขายจริง</p></div><button class="btn secondary smallbtn" type="button" id="refresh-demo-orders">รีเฟรชรายการ</button></div>
+<article class="panel table-wrap"><p class="small" id="demo-order-summary" aria-live="polite">กำลังอ่านข้อมูลทดลองในเบราว์เซอร์นี้…</p><table><thead><tr><th>รหัสรายการ</th><th>Campaign ID</th><th>จำนวนสินค้า</th><th>ยอดรวม</th><th>เวลาบันทึก</th></tr></thead><tbody id="demo-orders-body"><tr><td colspan="5">กำลังโหลด…</td></tr></tbody></table><p class="small" style="margin-top:12px">ข้อมูลนี้อยู่ใน Local Storage ของเบราว์เซอร์ ไม่ได้ส่งไปยังฐานข้อมูลกลาง หากเปิด Growth Studio คนละอุปกรณ์จะไม่เห็นรายการเดียวกัน</p><a class="btn smallbtn" href="menu.html">เปิดหน้าเมนูทดลอง</a></article></section>
+
 <section class="section" id="growth"><div class="section-head"><div><div class="eyebrow">REVENUE TOOLKIT</div><h2>เครื่องมือที่ช่วยให้ร้านมีโอกาสขายได้มากขึ้น</h2><p>ฟีเจอร์ที่ควรพัฒนาต่อจากระบบ QR + Content + Analytics โดยเน้นผลลัพธ์ทางธุรกิจ</p></div></div>
 <div class="grid growth-tools"><article class="panel tool-card"><div class="tool-icon">＋</div><h3>Smart Bundle</h3><p>แนะนำชุดสินค้าที่เข้าคู่กัน เพื่อเพิ่มยอดเฉลี่ยต่อบิล โดยต้องตรวจต้นทุนและส่วนลดก่อนเสนอจริง</p><span class="pill">ลำดับพัฒนาสูง</span></article><article class="panel tool-card"><div class="tool-icon">◉</div><h3>Campaign QR</h3><p>สร้าง QR หรือลิงก์แยกตามโพสต์ ป้ายหน้าร้าน และพาร์ตเนอร์ เพื่อวัดยอดขายตามแหล่งที่มา</p><span class="pill">ลำดับพัฒนาสูง</span></article><article class="panel tool-card"><div class="tool-icon">↻</div><h3>ลูกค้ากลับมาซื้อ</h3><p>คูปองและระบบสะสมแต้มแบบสมัครใจ พร้อมให้ลูกค้ายินยอมก่อนรับข่าวสารหรือข้อเสนอ</p><span class="pill">เฟสถัดไป</span></article></div></section>
 <div class="disclaimer"><strong>ขอบเขตต้นแบบ:</strong> หน้านี้เป็น Front-end Demo เท่านั้น ตัวเลขยอดขายและแคมเปญเป็นข้อมูลสมมติ การสร้างข้อความยังไม่เชื่อม AI จริง และยังไม่มีระบบล็อกอิน ฐานข้อมูล การชำระเงิน การรับออเดอร์จริง หรือ QR ที่ติดตามผลได้ ห้ามใช้ข้อมูลลูกค้าจริงในหน้านี้</div>
@@ -56,6 +59,52 @@ const fmt=new Intl.NumberFormat('th-TH',{maximumFractionDigits:0});
 const datasets={7:{revenue:12680,orders:102,gross:4890,bars:[1180,1430,1660,1510,1980,2250,2670],labels:['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'],peak:'วันอาทิตย์'},30:{revenue:48650,orders:386,gross:19460,bars:[9800,11200,10400,12600,14650,13200,16800],labels:['1–4','5–8','9–12','13–16','17–20','21–24','25–30'],peak:'25–30'},90:{revenue:137400,orders:1085,gross:54200,bars:[15200,16800,17400,18500,19200,22400,30300],labels:['ช่วง 1','ช่วง 2','ช่วง 3','ช่วง 4','ช่วง 5','ช่วง 6','ช่วง 7'],peak:'ช่วง 7'}};
 function renderDashboard(range){const d=datasets[range];document.getElementById('revenue').textContent='฿'+fmt.format(d.revenue);document.getElementById('orders').textContent=fmt.format(d.orders);document.getElementById('aov').textContent='฿'+fmt.format(d.revenue/d.orders);document.getElementById('gross').textContent='฿'+fmt.format(d.gross);document.getElementById('peak').textContent=d.peak;const max=Math.max(...d.bars);document.getElementById('sales-chart').innerHTML=d.bars.map((v,i)=>'<div class="bar-col"><div class="bar" style="height:'+Math.max(8,Math.round(v/max*100))+'%" title="฿'+fmt.format(v)+'"></div><span class="bar-label">'+d.labels[i]+'</span></div>').join('');}
 document.getElementById('range').addEventListener('change',e=>renderDashboard(e.target.value));renderDashboard('30');
+const DEMO_ORDERS_KEY='qr-business-orders-v1';
+function renderDemoOrders(){
+  const summary=document.getElementById('demo-order-summary');
+  const body=document.getElementById('demo-orders-body');
+  let orders=[];
+  try {
+    const stored=JSON.parse(localStorage.getItem(DEMO_ORDERS_KEY)||'[]');
+    if(Array.isArray(stored)) orders=stored.filter(order=>order&&typeof order==='object'&&order.status==='demo-only');
+  } catch(error) {
+    summary.textContent='อ่านข้อมูลทดลองไม่ได้ในเบราว์เซอร์นี้';
+    body.replaceChildren();
+    return;
+  }
+  const validOrders=orders.filter(order=>Number.isFinite(Number(order.total))&&Number(order.total)>=0);
+  const total=validOrders.reduce((sum,order)=>sum+Number(order.total),0);
+  summary.textContent='พบ '+fmt.format(validOrders.length)+' รายการทดลอง · ยอดรวมจำลอง ฿'+fmt.format(total)+' · แสดงล่าสุดไม่เกิน 10 รายการ';
+  body.replaceChildren();
+  if(!validOrders.length){
+    const row=document.createElement('tr');
+    const cell=document.createElement('td');
+    cell.colSpan=5;
+    cell.textContent='ยังไม่มีรายการทดลอง ลองเปิดหน้าเมนู เพิ่มสินค้า และบันทึกคำสั่งซื้อทดลองก่อน';
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+  validOrders.slice(0,10).forEach(order=>{
+    const row=document.createElement('tr');
+    const date=new Date(order.createdAt);
+    const dateLabel=Number.isNaN(date.getTime())?'ไม่ระบุเวลา':new Intl.DateTimeFormat('th-TH',{dateStyle:'short',timeStyle:'short'}).format(date);
+    const itemCount=Array.isArray(order.items)?order.items.reduce((sum,item)=>sum+Math.max(0,Number(item&&item.quantity)||0),0):0;
+    const values=[String(order.id||'ไม่ระบุ'),String(order.campaignId||'ไม่มี Campaign ID'),fmt.format(itemCount),'฿'+fmt.format(Number(order.total)),dateLabel];
+    values.forEach(value=>{
+      const cell=document.createElement('td');
+      cell.textContent=value;
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+document.getElementById('refresh-demo-orders').addEventListener('click',renderDemoOrders);
+window.addEventListener('storage',event=>{
+  if(event.key===DEMO_ORDERS_KEY) renderDemoOrders();
+});
+renderDemoOrders();
+
 let latestContent='',latestCampaign='',latestCampaignUrl='';
 function slug(value){return value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9ก-๙]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'campaign';}
 document.getElementById('content-form').addEventListener('submit',function(e){e.preventDefault();const shop=document.getElementById('shop').value.trim(),category=document.getElementById('category').value,channel=document.getElementById('channel').value,product=document.getElementById('product').value.trim(),price=Number(document.getElementById('price').value),offer=document.getElementById('offer').value.trim(),goal=document.getElementById('goal').value,tone=document.getElementById('tone').value;if(!shop||!product||!Number.isFinite(price)||price<0){alert('กรุณาตรวจสอบชื่อร้าน สินค้า และราคา');return;}
