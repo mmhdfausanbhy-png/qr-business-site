@@ -51,9 +51,7 @@ insert into public.product_costs (business_id, product_id, cost_amount)
 values ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-00000000000a', 25.00);
 
 select throws_ok(
-  $insert into public.products (business_id, category_id, name, price)
-    values ('10000000-0000-0000-0000-00000000000a',
-            '20000000-0000-0000-0000-00000000000b', 'Wrong category', 9.00);$,
+  'insert into public.products (business_id, category_id, name, price) values (''10000000-0000-0000-0000-00000000000a'', ''20000000-0000-0000-0000-00000000000b'', ''Wrong category'', 9.00);',
   '23503',
   null,
   'a product cannot use a category owned by another store'
@@ -93,8 +91,7 @@ select is(
   'owner can read their own private cost data'
 );
 select throws_ok(
-  $$insert into public.products (business_id, name, price)
-    values ('10000000-0000-0000-0000-00000000000b', 'Cross-tenant attempt', 12.00);$$,
+  'insert into public.products (business_id, name, price) values (''10000000-0000-0000-0000-00000000000b'', ''Cross-tenant attempt'', 12.00);',
   '42501',
   null,
   'owner cannot write products into another store'
@@ -132,9 +129,7 @@ select is(
   'staff cannot read private product cost data'
 );
 select throws_ok(
-  $$insert into public.product_costs (business_id, product_id, cost_amount)
-    values ('10000000-0000-0000-0000-00000000000a',
-            '30000000-0000-0000-0000-00000000000a', 20.00);$$,
+  'insert into public.product_costs (business_id, product_id, cost_amount) values (''10000000-0000-0000-0000-00000000000a'', ''30000000-0000-0000-0000-00000000000a'', 20.00);',
   '42501',
   null,
   'staff cannot write private product cost data'
