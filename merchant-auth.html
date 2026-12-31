@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1914">
+  <meta name="description" content="เข้าสู่ระบบหรือสมัครบัญชีเจ้าของร้าน QR BUSINESS">
+  <title>บัญชีร้านค้า | QR BUSINESS</title>
+  <link rel="stylesheet" href="merchant.css">
+</head>
+<body>
+  <header class="merchant-wrap merchant-header">
+    <a class="merchant-brand" href="index.html">QR <span>BUSINESS</span></a>
+    <div class="merchant-header-actions">
+      <a class="merchant-link" href="index.html">กลับหน้าหลัก</a>
+      <a class="merchant-secondary" href="merchant-dashboard.html">แดชบอร์ดร้านค้า</a>
+    </div>
+  </header>
+
+  <main class="merchant-wrap merchant-main">
+    <div class="merchant-auth-layout">
+      <section class="merchant-intro">
+        <div class="merchant-eyebrow">MERCHANT ACCOUNT</div>
+        <h1 class="merchant-title">พื้นที่จัดการร้านค้า<br>ของคุณใน QR BUSINESS</h1>
+        <p>สร้างบัญชีด้วยอีเมล ยืนยันตัวตน แล้วเริ่มตั้งค่าร้านและจัดการข้อมูลสินค้าในพื้นที่ของร้าน</p>
+        <div class="merchant-points">
+          <div class="merchant-point"><span class="merchant-point-icon">✓</span><span>ข้อมูลร้านแยกตามสิทธิ์ของสมาชิกแต่ละร้าน</span></div>
+          <div class="merchant-point"><span class="merchant-point-icon">✓</span><span>ไม่เก็บรหัสผ่านไว้ในเว็บไซต์ QR BUSINESS</span></div>
+          <div class="merchant-point"><span class="merchant-point-icon">✓</span><span>ลืมรหัสผ่านได้ผ่านอีเมลยืนยันจากระบบ Auth</span></div>
+        </div>
+      </section>
+
+      <section class="merchant-card" aria-labelledby="auth-title">
+        <div class="merchant-eyebrow">SECURE SIGN IN</div>
+        <h2 id="auth-title">ยินดีต้อนรับ</h2>
+        <p class="merchant-card-note" id="auth-description">เข้าสู่ระบบเพื่อจัดการร้านค้าของคุณ</p>
+
+        <div class="merchant-tabs" id="auth-tabs" role="group" aria-label="เลือกรูปแบบบัญชี">
+          <button class="merchant-tab" type="button" data-mode="signin" aria-pressed="true">เข้าสู่ระบบ</button>
+          <button class="merchant-tab" type="button" data-mode="signup" aria-pressed="false">สมัครสมาชิก</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <div id="email-group">
+            <label class="merchant-field" for="auth-email">อีเมล</label>
+            <input class="merchant-input" id="auth-email" name="email" type="email"
+              autocomplete="email" maxlength="254" placeholder="name@example.com" required>
+          </div>
+
+          <div id="password-group">
+            <label class="merchant-field" for="auth-password" id="password-label">รหัสผ่าน</label>
+            <input class="merchant-input" id="auth-password" name="password" type="password"
+              autocomplete="current-password" minlength="1" maxlength="72" placeholder="กรอกรหัสผ่าน" required>
+          </div>
+
+          <div id="confirm-group" hidden>
+            <label class="merchant-field" for="auth-confirm">ยืนยันรหัสผ่าน</label>
+            <input class="merchant-input" id="auth-confirm" name="confirmPassword" type="password"
+              autocomplete="new-password" minlength="10" maxlength="72" placeholder="กรอกรหัสผ่านอีกครั้ง">
+          </div>
+
+          <button class="merchant-primary" id="auth-submit" type="submit">เข้าสู่ระบบ</button>
+        </form>
+
+        <button class="merchant-inline-action" id="forgot-link" type="button">ลืมรหัสผ่าน?</button>
+        <button class="merchant-inline-action" id="back-link" type="button" hidden>กลับไปเข้าสู่ระบบ</button>
+
+        <div class="merchant-message" id="auth-message" role="status" aria-live="polite"></div>
+        <div class="merchant-config-help" id="config-help" hidden>
+          <strong>ต้องตั้งค่าการเชื่อมต่อก่อน</strong><br>
+          คัดลอก <code>supabase-config.example.js</code> เป็น <code>supabase-config.js</code>
+          แล้วกรอก Project URL และ Publishable key ของ Supabase
+          <br><a href="docs/AUTH-SETUP.md">อ่านคู่มือเชื่อมต่อบัญชีร้านค้า</a>
+        </div>
+        <p class="merchant-small-note" style="margin:16px 0 0">
+          สมัครสมาชิกใหม่ต้องยืนยันอีเมลก่อนเข้าสู่ระบบ เมื่อใช้งานจริงควรใช้รหัสผ่านที่ไม่ซ้ำกับบัญชีอื่น
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="merchant-footer">QR BUSINESS · Merchant Account · ระบบบัญชีอยู่ระหว่างเชื่อมต่อโครงการ Supabase</footer>
+  <script type="module" src="merchant-auth.js"></script>
+</body>
+</html>
