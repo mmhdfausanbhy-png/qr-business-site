@@ -15,6 +15,15 @@ let currentUser = null;
 let slugWasEdited = false;
 let isCreatingStore = false;
 
+function createSlugSuffix() {
+  return (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2))
+    .replace(/[^a-z0-9]/gi, "")
+    .slice(0, 6)
+    .toLowerCase() || "store1";
+}
+
+let generatedSlugSuffix = createSlugSuffix();
+
 function message(target, text, kind = "success") {
   target.textContent = text;
   target.dataset.kind = kind;
@@ -35,11 +44,7 @@ function makeSuggestedSlug(name) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 34);
-  const suffix = (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2))
-    .replace(/[^a-z0-9]/gi, "")
-    .slice(0, 6)
-    .toLowerCase();
-  return (base || "shop") + "-" + (suffix || "store1");
+  return (base || "shop") + "-" + generatedSlugSuffix;
 }
 
 function roleLabel(role) {
@@ -171,6 +176,7 @@ createForm.addEventListener("submit", async (event) => {
 
     createForm.reset();
     slugWasEdited = false;
+    generatedSlugSuffix = createSlugSuffix();
     message(createMessage, "สร้างร้านเรียบร้อยแล้ว และกำหนดบัญชีนี้เป็นเจ้าของร้าน");
     await loadStores();
   } catch (error) {
