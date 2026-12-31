@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - "supabase/**"
+      - "merchant-auth.html"
+      - "merchant-auth.js"
+      - "merchant-dashboard.html"
+      - "merchant-dashboard.js"
+      - "supabase-client.js"
+      - "supabase-config.example.js"
+      - "merchant.css"
       - ".github/workflows/database-quality.yml"
   push:
     branches: [main]
@@ -30,6 +37,12 @@ jobs:
 
       - name: Validate Supabase configuration
         run: supabase config validate
+
+      - name: Check browser JavaScript syntax
+        run: |
+          node --input-type=module --check < supabase-client.js
+          node --input-type=module --check < merchant-auth.js
+          node --input-type=module --check < merchant-dashboard.js
 
       - name: Start local Supabase stack
         run: supabase start
