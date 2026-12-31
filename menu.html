@@ -32,7 +32,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <body>
 <header class="wrap">
   <a class="brand" href="index.html">QR BUSINESS</a>
-  <button class="pill" type="button" id="view-cart">ตะกร้า <span id="count">0</span></button>
+  <a class="pill" href="growth-studio.html" style="text-decoration:none">Growth Studio</a><button class="pill" type="button" id="view-cart">ตะกร้า <span id="count">0</span></button>
 </header>
 <main class="wrap">
   <section class="hero">
@@ -66,6 +66,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 'use strict';
 const PRODUCTS_KEY = 'qr-business-products-v1';
 const ORDERS_KEY = 'qr-business-orders-v1';
+const CAMPAIGN_KEY = 'qr-business-current-campaign-v1';
+try {
+  const incomingCampaign = new URLSearchParams(window.location.search).get('campaign');
+  if (incomingCampaign && /^[A-Za-z0-9ก-๙_-]{1,120}$/.test(incomingCampaign)) {
+    sessionStorage.setItem(CAMPAIGN_KEY, incomingCampaign);
+  }
+} catch (error) { /* Campaign attribution is optional in demo mode. */ }
 const defaultProducts = [
   {id:1,name:'ข้าวกะเพราไก่',price:55,type:'food',desc:'เมนูอาหารจานเดียว',img:'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=700&q=85'},
   {id:2,name:'ข้าวผัดไก่',price:50,type:'food',desc:'ข้าวผัดหอมกรุ่น',img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=700&q=85'},
@@ -214,8 +221,11 @@ document.getElementById('order').addEventListener('click',function() {
     return {id:row.product.id,name:row.product.name,price:row.product.price,quantity:row.quantity};
   });
   const total = items.reduce(function(sum,item){return sum + item.price * item.quantity;},0);
+  let campaignId = '';
+  try { campaignId = sessionStorage.getItem(CAMPAIGN_KEY) || ''; } catch (error) { campaignId = ''; }
   const order = {
     id:'DEMO-' + Date.now().toString(36).toUpperCase(),
+    campaignId:campaignId,
     customer:customer,
     note:note,
     items:items,
@@ -229,7 +239,8 @@ document.getElementById('order').addEventListener('click',function() {
     localStorage.setItem(ORDERS_KEY,JSON.stringify(orders));
     cart = Object.create(null);
     renderCart();
-    feedback('บันทึกรายการจำลอง ' + order.id + ' ในเบราว์เซอร์นี้แล้ว — ไม่ได้ส่งถึงร้านจริง');
+    feedback('บันทึกรายการจำลอง ' + order.id + (campaignId ? ' · Campaign ' + campaignId : '') + ' ในเบราว์เซอร์นี้แล้ว — ไม่ได้ส่งถึงร้านจริง');
+    try { sessionStorage.removeItem(CAMPAIGN_KEY); } catch (error) { /* Ignore storage errors in demo mode. */ }
     document.getElementById('note').value = '';
   } catch (error) {
     feedback('บันทึกไม่สำเร็จ พื้นที่จัดเก็บของเบราว์เซอร์อาจเต็ม');
