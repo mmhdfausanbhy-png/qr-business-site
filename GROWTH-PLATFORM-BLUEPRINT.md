@@ -10,7 +10,8 @@ The core loop is: product data → content/campaign → trackable QR or link →
 - Phase 0: the static front-end prototype exists. Its metrics and campaign data remain demo-only.
 - Phase 1: the first merchant database migration, tenant-scoped RLS policies, private product-cost table, local Supabase configuration, and pgTAP test suite have been added to the development branch.
 - GitHub Actions has successfully validated the Supabase config, started a local Supabase stack, and applied the migration to a fresh local database.
-- The first pgTAP run exposed a quoting error in three test statements. Those test statements were corrected; the latest rerun is in progress, so the 29 database assertions are not yet marked as passed.
+- The latest successful database-quality run completed the pgTAP suite: **29 tests passed, 0 failures** (`Files=1, Tests=29, Result: PASS`).
+- An earlier test run exposed a quoting error in three test statements; the statements were corrected, and the subsequent run passed.
 - No hosted Supabase project is connected. No real merchant account, order, customer, or payment data is being stored.
 
 The next implementation gate is to pass local database migrations and RLS tests, then build Supabase Auth and the owner-facing store setup/product-management screens. Do not merge or deploy the database foundation until those checks pass.
