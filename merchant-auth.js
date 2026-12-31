@@ -13,6 +13,7 @@ const title = document.getElementById("auth-title");
 const description = document.getElementById("auth-description");
 const tabs = document.getElementById("auth-tabs");
 const forgotLink = document.getElementById("forgot-link");
+const resendLink = document.getElementById("resend-link");
 const backLink = document.getElementById("back-link");
 const configHelp = document.getElementById("config-help");
 
@@ -38,6 +39,7 @@ function buttonTextForMode() {
     signin: "เข้าสู่ระบบ",
     signup: "สร้างบัญชีร้านค้า",
     forgot: "ส่งลิงก์ตั้งรหัสผ่านใหม่",
+    resend: "ส่งอีเมลยืนยันอีกครั้ง",
     recovery: "บันทึกรหัสผ่านใหม่"
   })[mode];
 }
@@ -51,21 +53,25 @@ function setMode(nextMode, notice = "") {
   });
 
   emailGroup.hidden = mode === "recovery";
-  passwordGroup.hidden = mode === "forgot";
+  passwordGroup.hidden = mode === "forgot" || mode === "resend";
   confirmGroup.hidden = mode !== "signup" && mode !== "recovery";
   forgotLink.hidden = mode !== "signin";
-  backLink.hidden = mode !== "forgot" && mode !== "recovery";
+  resendLink.hidden = mode !== "signin";
+  backLink.hidden = mode !== "forgot" && mode !== "recovery" && mode !== "resend";
 
   emailInput.required = mode !== "recovery";
-  passwordInput.required = mode !== "forgot";
+  passwordInput.required = mode !== "forgot" && mode !== "resend";
   confirmInput.required = mode === "signup" || mode === "recovery";
   passwordInput.minLength = mode === "signin" ? 1 : 10;
   passwordInput.autocomplete = mode === "signin" ? "current-password" : "new-password";
+  passwordInput.value = "";
+  confirmInput.value = "";
 
   title.textContent = ({
     signin: "ยินดีต้อนรับ",
     signup: "สร้างบัญชีร้านค้า",
     forgot: "ตั้งรหัสผ่านใหม่",
+    resend: "ยืนยันอีเมลอีกครั้ง",
     recovery: "กำหนดรหัสผ่านใหม่"
   })[mode];
 
@@ -73,6 +79,7 @@ function setMode(nextMode, notice = "") {
     signin: "เข้าสู่ระบบเพื่อจัดการร้านค้าของคุณ",
     signup: "ใช้อีเมลที่คุณเข้าถึงได้จริง เพื่อรับลิงก์ยืนยันบัญชี",
     forgot: "กรอกอีเมลที่ใช้สมัคร แล้วเราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่",
+    resend: "กรอกอีเมลที่ใช้สมัครเพื่อขอส่งลิงก์ยืนยันบัญชีอีกครั้ง",
     recovery: "ตั้งรหัสผ่านใหม่อย่างน้อย 10 ตัวอักษร"
   })[mode];
 
@@ -107,6 +114,9 @@ function safeAuthError(error, context) {
   if (context === "recovery") {
     return "เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาเปิดลิงก์ล่าสุดจากอีเมลอีกครั้ง";
   }
+  if (context === "resend") {
+    return "ส่งอีเมลยืนยันไม่สำเร็จ กรุณาตรวจอีเมลและลองใหม่ภายหลัง";
+  }
   return "ดำเนินการไม่สำเร็จ กรุณาตรวจการเชื่อมต่อและลองอีกครั้ง";
 }
 
@@ -120,6 +130,11 @@ document.querySelectorAll("[data-mode]").forEach((button) => {
 
 forgotLink.addEventListener("click", () => {
   setMode("forgot");
+  emailInput.focus();
+});
+
+resendLink.addEventListener("click", () => {
+  setMode("resend");
   emailInput.focus();
 });
 
@@ -188,6 +203,17 @@ form.addEventListener("submit", async (event) => {
       });
       if (error) throw error;
       setMode("signin", "หากอีเมลนี้มีบัญชีอยู่ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้ กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปม");
+      return;
+    }
+
+    if (mode === "resend") {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: authCallbackUrl() }
+      });
+      if (error) throw error;
+      setMode("signin", "หากบัญชีนี้ต้องยืนยันอีเมล ระบบจะส่งลิงก์ยืนยันให้อีกครั้ง กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปม");
       return;
     }
 
