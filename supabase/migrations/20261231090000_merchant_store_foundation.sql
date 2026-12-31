@@ -17,7 +17,6 @@ create table public.businesses (
   timezone text not null default 'Asia/Bangkok'
     check (char_length(timezone) between 3 and 80),
   is_published boolean not null default false,
-  created_by uuid not null references auth.users(id) on delete restrict,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint businesses_slug_format check (
@@ -28,8 +27,6 @@ create table public.businesses (
 );
 
 create unique index businesses_slug_uidx on public.businesses (slug);
-create index businesses_created_by_idx on public.businesses (created_by);
-
 create table public.business_memberships (
   business_id uuid not null references public.businesses(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -64,16 +61,29 @@ create table public.products (
   description text check (description is null or char_length(description) <= 500),
   sku text check (sku is null or char_length(sku) between 1 and 64),
   price numeric(12, 2) not null check (price >= 0),
-  cost_amount numeric(12, 2) check (cost_amount is null or cost_amount >= 0),
   image_path text,
   is_available boolean not null default true,
   sort_order integer not null default 0 check (sort_order >= 0),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  constraint products_business_id_id_unique unique (business_id, id),
   constraint products_category_same_business_fk
     foreign key (business_id, category_id)
     references public.product_categories (business_id, id)
     on delete restrict
+);
+
+create table public.product_costs (
+  business_id uuid not null,
+  product_id uuid not null,
+  cost_amount numeric(12, 2) not null check (cost_amount >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (business_id, product_id),
+  constraint product_costs_product_same_business_fk
+    foreign key (business_id, product_id)
+    references public.products (business_id, id)
+    on delete cascade
 );
 
 create index products_store_listing_idx
@@ -103,6 +113,10 @@ for each row execute function private.set_updated_at();
 
 create trigger products_set_updated_at
 before update on public.products
+for each row execute function private.set_updated_at();
+
+create trigger product_costs_set_updated_at
+before update on public.product_costs
 for each row execute function private.set_updated_at();
 
 create or replace function private.has_business_role(
@@ -163,8 +177,8 @@ begin
     raise exception 'Invalid business type' using errcode = '22023';
   end if;
 
-  insert into public.businesses (name, slug, business_type, created_by)
-  values (v_name, v_slug, v_business_type, v_user_id)
+  insert into public.businesses (name, slug, business_type)
+  values (v_name, v_slug, v_business_type)
   returning id into v_business_id;
 
   insert into public.business_memberships (business_id, user_id, role)
@@ -181,11 +195,13 @@ revoke all on table
   public.businesses,
   public.business_memberships,
   public.product_categories,
-  public.products
+  public.products,
+  public.product_costs
 from anon, authenticated;
 
 grant select on public.businesses, public.product_categories, public.products
   to anon, authenticated;
+grant select, insert, update, delete on public.product_costs to authenticated;
 grant select on public.business_memberships to authenticated;
 
 grant update (
@@ -206,6 +222,7 @@ alter table public.businesses enable row level security;
 alter table public.business_memberships enable row level security;
 alter table public.product_categories enable row level security;
 alter table public.products enable row level security;
+alter table public.product_costs enable row level security;
 
 create policy businesses_public_read
 on public.businesses
@@ -310,6 +327,56 @@ using (
   ))
 );
 
+create policy product_costs_manager_read
+on public.product_costs
+for select
+to authenticated
+using (
+  (select private.has_business_role(
+    business_id,
+    array['owner', 'manager']::text[]
+  ))
+);
+
+create policy product_costs_manager_insert
+on public.product_costs
+for insert
+to authenticated
+with check (
+  (select private.has_business_role(
+    business_id,
+    array['owner', 'manager']::text[]
+  ))
+);
+
+create policy product_costs_manager_update
+on public.product_costs
+for update
+to authenticated
+using (
+  (select private.has_business_role(
+    business_id,
+    array['owner', 'manager']::text[]
+  ))
+)
+with check (
+  (select private.has_business_role(
+    business_id,
+    array['owner', 'manager']::text[]
+  ))
+);
+
+create policy product_costs_manager_delete
+on public.product_costs
+for delete
+to authenticated
+using (
+  (select private.has_business_role(
+    business_id,
+    array['owner', 'manager']::text[]
+  ))
+);
+
 create policy products_public_read
 on public.products
 for select
@@ -381,6 +448,8 @@ comment on table public.business_memberships is
 comment on table public.product_categories is
   'Categories scoped to a single business.';
 comment on table public.products is
-  'Products scoped to a single business; cost_amount is private to authorized members.';
+  'Products scoped to a single business; public storefront fields only.';
+comment on table public.product_costs is
+  'Private per-product cost data visible only to business owners and managers.';
 
 commit;
