@@ -1,6 +1,6 @@
 begin;
 
-select plan(29);
+select plan(32);
 
 select has_table('public', 'businesses', 'merchant stores table exists');
 select has_table('public', 'business_memberships', 'merchant memberships table exists');
@@ -95,6 +95,34 @@ select throws_ok(
   '42501',
   null,
   'owner cannot write products into another store'
+);
+
+select is(
+  (with changed as (
+    update public.products
+    set name = 'Changed by Store A'
+    where id = '30000000-0000-0000-0000-00000000000b'
+    returning 1
+  ) select count(*)::integer from changed),
+  0,
+  'owner cannot update another store product'
+);
+select is(
+  (with removed as (
+    delete from public.products
+    where id = '30000000-0000-0000-0000-00000000000b'
+    returning 1
+  ) select count(*)::integer from removed),
+  0,
+  'owner cannot delete another store product'
+);
+select is(
+  (select count(*)::integer
+   from public.products
+   where id = '30000000-0000-0000-0000-00000000000b'
+     and name = 'Product B'),
+  1,
+  'another store product remains unchanged after cross-tenant attempts'
 );
 
 select ok(
