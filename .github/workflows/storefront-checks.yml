@@ -1,0 +1,27 @@
+name: QR BUSINESS storefront checks
+
+on:
+  push:
+    branches:
+      - "feature/**"
+  pull_request:
+    branches:
+      - "feature/**"
+
+permissions:
+  contents: read
+
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Run storefront unit tests
+        run: node --test tests/storefront-utils.test.mjs
+      - name: Check storefront module syntax
+        run: node --input-type=module --check < storefront.js

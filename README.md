@@ -46,6 +46,10 @@ Category management, product image uploads, staff invitations, production order 
 
 Product photos currently load from third-party Unsplash image URLs. Their licensing, commercial-use suitability, and long-term availability must be reviewed and cleared before commercial use.
 
+## MVP architecture
+
+See [MVP Architecture](docs/MVP-ARCHITECTURE.md) for the planned multi-tenant system, feature sequence, order model, and security gates.
+
 ## Production readiness
 
 Do not use this demo to accept real customer orders. A production release requires a separate production environment, reviewed tenant-isolation and authorization tests, secure authentication and email delivery, server-side validation, abuse/rate-limit controls, operational monitoring, backups, privacy review, and browser end-to-end testing.
