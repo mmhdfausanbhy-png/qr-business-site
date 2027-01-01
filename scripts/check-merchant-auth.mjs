@@ -63,7 +63,7 @@ assert.ok(configExample.includes("sb_publishable_"), "Browser config example mus
 assert.ok(!configExample.includes("sb_secret_") && !configExample.includes("service_role"), "Browser config must not contain a secret key");
 assert.ok(ignore.split(/\r?\n/).includes("/supabase-config.js"), "Local Supabase config must be git-ignored");
 assert.ok(workflow.includes("node --input-type=module --check"), "CI must syntax-check browser modules");
-assert.ok(read("supabase/tests/merchant_foundation.test.sql").includes("plan(29)"), "RLS regression suite is missing");
+assert.ok(read("supabase/tests/merchant_foundation.test.sql").includes("plan(32)"), "RLS regression suite is missing");
 
 console.log("Merchant auth smoke checks passed.");
 console.log("Verified HTML bindings: " + (authBindings + dashboardBindings));
