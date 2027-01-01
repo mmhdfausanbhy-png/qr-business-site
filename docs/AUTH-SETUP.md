@@ -60,6 +60,8 @@
 - ฟังก์ชันสิทธิ์สูง `private.create_business` อยู่ใน schema `private` ซึ่งไม่ใช่ schema ที่เปิดผ่าน Data API; จำกัด EXECUTE ให้ authenticated และตรวจ `auth.uid()` ในตัวฟังก์ชัน
 - `public.create_business` เป็น `SECURITY INVOKER` wrapper สำหรับเรียกจากเว็บ และไม่ให้สิทธิ์ anon
 - หลังย้ายฟังก์ชัน Supabase Security Advisor ไม่แสดง Security Warning เดิม (ผลตรวจล่าสุด: ไม่มี finding ระดับ info ขึ้นไปในหมวด Security)
+- ลด SELECT policies ที่ซ้อนกัน และเพิ่มดัชนีรองรับ foreign key ของ `products(business_id, category_id)`
+- Performance Advisor เหลือเพียง informational notice ว่า `product_categories_sort_idx` ยังไม่ถูกใช้งาน เพราะ workload จัดการหมวดหมู่ยังไม่มี อย่าลบดัชนีนี้จนกว่าจะมีข้อมูล workload จริงและวัดผลแล้ว
 - ห้ามฝัง Secret key หรือ service_role key ใน client; ใช้เฉพาะ Publishable key
 
 ## 6. สิ่งที่ตรวจสอบแล้วและสิ่งที่ยังค้าง
