@@ -105,14 +105,17 @@ select lives_ok(
   'delete from public.products where id = ''30000000-0000-0000-0000-00000000000b'';',
   'cross-tenant delete is safely filtered by RLS'
 );
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select is(
   (select count(*)::integer
    from public.products
    where id = '30000000-0000-0000-0000-00000000000b'
      and name = 'Product B'),
   1,
-  'another store product remains unchanged after cross-tenant attempts'
+  'store B owner confirms its product remains unchanged after store A cross-tenant attempts'
 );
+
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 
 select ok(
   public.create_business('Second Shop A', 'second-shop-a', 'retail') is not null,
