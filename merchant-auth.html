@@ -68,9 +68,8 @@
 
         <div class="merchant-message" id="auth-message" role="status" aria-live="polite"></div>
         <div class="merchant-config-help" id="config-help" hidden>
-          <strong>ต้องตั้งค่าการเชื่อมต่อก่อน</strong><br>
-          คัดลอก <code>supabase-config.example.js</code> เป็น <code>supabase-config.js</code>
-          แล้วกรอก Project URL และ Publishable key ของ Supabase
+          <strong>ยังไม่พบการตั้งค่า Supabase ที่ถูกต้อง</strong><br>
+          ตรวจสอบไฟล์ <code>supabase-config.public.js</code> ว่ามี Project URL และ Modern Publishable key ที่ใช้งานได้
           <br><a href="docs/AUTH-SETUP.md">อ่านคู่มือเชื่อมต่อบัญชีร้านค้า</a>
         </div>
         <p class="merchant-small-note" style="margin:16px 0 0">
@@ -80,7 +79,7 @@
     </div>
   </main>
 
-  <footer class="merchant-footer">QR BUSINESS · Merchant Account · ระบบบัญชีอยู่ระหว่างเชื่อมต่อโครงการ Supabase</footer>
+  <footer class="merchant-footer">QR BUSINESS · Merchant Account · เชื่อมต่อ Supabase Development Project</footer>
   <script type="module" src="merchant-auth.js"></script>
 </body>
 </html>
