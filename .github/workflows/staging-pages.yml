@@ -35,6 +35,7 @@ jobs:
           cp merchant-auth.html merchant-auth.js \
              merchant-dashboard.html merchant-dashboard.js \
              merchant.css supabase-client.js supabase-config.public.js \
+             store.html storefront.js storefront.css storefront-utils.mjs \
              _site/
 
           cat > _site/index.html <<'HTML'
