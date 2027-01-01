@@ -442,6 +442,7 @@ productForm.addEventListener("submit", async (event) => {
     return;
   }
 
+  const wasEditing = Boolean(editingProductId);
   const payload = {
     business_id: selectedProductStoreId,
     name,
@@ -477,8 +478,7 @@ productForm.addEventListener("submit", async (event) => {
       throw new Error("ไม่พบสินค้าหรือบัญชีนี้ไม่มีสิทธิ์จัดการสินค้า");
     }
     resetProductForm();
-    setProductMessage(editingProductId ? "บันทึกการแก้ไขสินค้าแล้ว" : "เพิ่มสินค้าเรียบร้อยแล้ว");
-    editingProductId = null;
+    setProductMessage(wasEditing ? "บันทึกการแก้ไขสินค้าแล้ว" : "เพิ่มสินค้าเรียบร้อยแล้ว");
     await loadProducts();
   } catch (error) {
     const raw = String(error?.message ?? "").toLowerCase();
