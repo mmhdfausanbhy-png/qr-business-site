@@ -11,7 +11,7 @@ additional_redirect_urls = [
   "http://localhost:3000/merchant-auth.html"
 ]
 jwt_expiry = 3600
-enable_signup = true
+enabled = true
 enable_anonymous_sign_ins = false
 
 [auth.email]
