@@ -42,6 +42,20 @@ for (const method of ["getUser(", "business_memberships", 'rpc("create_business"
 }
 assert.ok(dashboard.includes('.eq("user_id", currentUser.id)'), "Membership query must be scoped to the verified user");
 assert.ok(dashboard.includes("isCreatingStore"), "Store creation must prevent duplicate submissions");
+for (const id of [
+  "product-store-select", "product-form", "product-name", "product-sku",
+  "product-description", "product-price", "product-available", "product-submit",
+  "product-cancel-edit", "product-readonly-note", "product-list", "product-message",
+  "product-refresh"
+]) {
+  assert.ok(read("merchant-dashboard.html").includes('id="' + id + '"'), "Product UI is missing #" + id);
+}
+for (const method of ['.from("products")', ".insert(payload)", ".update(payload)", ".delete()", ".eq(\"business_id\", selectedProductStoreId)"]) {
+  assert.ok(dashboard.includes(method), "Product management is missing " + method);
+}
+assert.ok(dashboard.includes('["owner", "manager"].includes(currentProductRole())'), "Only owner and manager should manage products");
+assert.ok(dashboard.includes("window.confirm("), "Product deletion must require explicit confirmation");
+
 assert.ok(dashboard.includes("window.location.replace(\"merchant-auth.html\")"), "Protected dashboard must redirect unauthenticated users");
 assert.ok(client.includes("@supabase/supabase-js@2.121.0"), "Supabase SDK must be version-pinned");
 assert.ok(client.includes("persistSession: true") && client.includes("autoRefreshToken: true"), "Session persistence and refresh must be enabled");
