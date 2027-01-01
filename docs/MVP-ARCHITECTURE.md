@@ -27,14 +27,14 @@ The current development branch already includes:
 - Merchant store listing and product create/read/update/delete flows.
 - A static sample catalog and a local-browser-only demo order flow.
 
-The public demo order is not a real order and does not reach a merchant. Hosted Auth email journeys and the public staging URL still require end-to-end verification.
+The public demo order is not a real order and does not reach a merchant. A separate public storefront page now loads only published stores and available products through the existing public RLS policies. It does not accept orders or staff-call requests yet. Hosted Auth email journeys and the public staging URL still require end-to-end verification.
 
 ## Planned MVP modules
 
 1. Merchant account: signup, email verification, login, logout, password recovery.
 2. Store profile: name, public slug, type, description, contact details, publication state.
 3. Menu management: categories, products, prices, availability, and product images.
-4. Public storefront: responsive menu loaded by store slug; show only published stores and available products.
+4. Public storefront: responsive menu loaded by store slug; show only published stores and available products. Initial implementation is in `store.html`, `storefront.js`, `storefront.css`, and `storefront-utils.mjs`.
 5. QR management: generate/download a QR code for the public store URL.
 6. Customer actions: (a) submit an online order, or (b) request staff assistance without creating a food order.
 7. Merchant orders: view incoming orders and update their status.
