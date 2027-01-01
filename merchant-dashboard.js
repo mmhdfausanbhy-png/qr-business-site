@@ -10,10 +10,29 @@ const signOutButton = document.getElementById("sign-out");
 const nameInput = document.getElementById("store-name");
 const slugInput = document.getElementById("store-slug");
 const configHelp = document.getElementById("config-help");
+const productStoreSelect = document.getElementById("product-store-select");
+const productForm = document.getElementById("product-form");
+const productNameInput = document.getElementById("product-name");
+const productSkuInput = document.getElementById("product-sku");
+const productDescriptionInput = document.getElementById("product-description");
+const productPriceInput = document.getElementById("product-price");
+const productAvailableInput = document.getElementById("product-available");
+const productSubmitButton = document.getElementById("product-submit");
+const productCancelEditButton = document.getElementById("product-cancel-edit");
+const productFormTitle = document.getElementById("product-form-title");
+const productReadOnlyNote = document.getElementById("product-readonly-note");
+const productList = document.getElementById("product-list");
+const productMessage = document.getElementById("product-message");
+const productRefreshButton = document.getElementById("product-refresh");
 
 let currentUser = null;
 let slugWasEdited = false;
 let isCreatingStore = false;
+let productRoleByStore = new Map();
+let selectedProductStoreId = "";
+let editingProductId = null;
+let isSavingProduct = false;
+let productLoadSequence = 0;
 
 function createSlugSuffix() {
   return (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2))
@@ -107,6 +126,8 @@ async function loadStores() {
     empty.className = "merchant-empty";
     empty.textContent = "บัญชีนี้ยังไม่มีร้านค้า เริ่มต้นได้จากแบบฟอร์มสร้างร้านทางด้านขวา";
     storeList.replaceChildren(empty);
+    productRoleByStore = new Map();
+    await populateProductStoreSelect([]);
     return;
   }
 
@@ -121,6 +142,9 @@ async function loadStores() {
     .in("id", businessIds);
 
   if (businessesError) throw businessesError;
+
+  productRoleByStore = roleByBusinessId;
+  await populateProductStoreSelect(businesses ?? []);
 
   const cards = (businesses ?? []).map((business) =>
     createStoreCard(business, roleByBusinessId.get(business.id))
@@ -203,6 +227,309 @@ signOutButton.addEventListener("click", async () => {
     window.location.replace("merchant-auth.html");
   }
 });
+
+
+function setProductMessage(text, kind = "success") {
+  message(productMessage, text, kind);
+}
+
+function currentProductRole() {
+  return productRoleByStore.get(selectedProductStoreId) ?? "";
+}
+
+function canManageProducts() {
+  return ["owner", "manager"].includes(currentProductRole());
+}
+
+function setProductEditorAccess() {
+  const canManage = canManageProducts() && Boolean(selectedProductStoreId);
+  const fields = [
+    productNameInput,
+    productSkuInput,
+    productDescriptionInput,
+    productPriceInput,
+    productAvailableInput
+  ];
+  fields.forEach((field) => {
+    field.disabled = !canManage || isSavingProduct;
+  });
+  productSubmitButton.disabled = !canManage || isSavingProduct;
+  productCancelEditButton.disabled = isSavingProduct;
+  productRefreshButton.disabled = !selectedProductStoreId;
+  productReadOnlyNote.hidden = !selectedProductStoreId || canManage;
+}
+
+function resetProductForm() {
+  productForm.reset();
+  productAvailableInput.checked = true;
+  editingProductId = null;
+  productFormTitle.textContent = "เพิ่มสินค้าใหม่";
+  productSubmitButton.textContent = "เพิ่มสินค้า";
+  productCancelEditButton.hidden = true;
+  setProductEditorAccess();
+}
+
+function populateProductStoreSelect(businesses) {
+  const previousId = selectedProductStoreId;
+  productStoreSelect.replaceChildren();
+  for (const business of businesses) {
+    const option = document.createElement("option");
+    option.value = business.id;
+    option.textContent = business.name + " · " + roleLabel(productRoleByStore.get(business.id));
+    productStoreSelect.append(option);
+  }
+
+  selectedProductStoreId = businesses.some((business) => business.id === previousId)
+    ? previousId
+    : (businesses[0]?.id ?? "");
+  productStoreSelect.value = selectedProductStoreId;
+  productStoreSelect.disabled = !selectedProductStoreId;
+
+  if (!selectedProductStoreId) {
+    resetProductForm();
+    productList.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "merchant-empty";
+    empty.textContent = "บัญชีนี้ยังไม่มีร้านค้าให้จัดการสินค้า";
+    productList.append(empty);
+    setProductMessage("");
+    return;
+  }
+
+  resetProductForm();
+  return loadProducts();
+}
+
+function renderProductCard(product) {
+  const card = document.createElement("article");
+  card.className = "merchant-product-card";
+
+  const heading = document.createElement("div");
+  heading.className = "merchant-product-card-heading";
+  const title = document.createElement("h4");
+  title.textContent = product.name;
+  const availability = document.createElement("span");
+  availability.className = product.is_available ? "merchant-chip" : "merchant-chip merchant-chip-muted";
+  availability.textContent = product.is_available ? "พร้อมจำหน่าย" : "ไม่พร้อมจำหน่าย";
+  heading.append(title, availability);
+
+  const price = document.createElement("p");
+  price.className = "merchant-product-price";
+  price.textContent = new Intl.NumberFormat("th-TH", {
+    style: "currency",
+    currency: "THB",
+    minimumFractionDigits: 2
+  }).format(Number(product.price));
+
+  card.append(heading, price);
+
+  if (product.description) {
+    const description = document.createElement("p");
+    description.className = "merchant-product-meta";
+    description.textContent = product.description;
+    card.append(description);
+  }
+  if (product.sku) {
+    const sku = document.createElement("p");
+    sku.className = "merchant-product-meta";
+    sku.textContent = "รหัสสินค้า: " + product.sku;
+    card.append(sku);
+  }
+
+  if (canManageProducts()) {
+    const actions = document.createElement("div");
+    actions.className = "merchant-product-card-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "merchant-secondary";
+    editButton.textContent = "แก้ไข";
+    editButton.addEventListener("click", () => {
+      editingProductId = product.id;
+      productNameInput.value = product.name ?? "";
+      productSkuInput.value = product.sku ?? "";
+      productDescriptionInput.value = product.description ?? "";
+      productPriceInput.value = String(product.price);
+      productAvailableInput.checked = Boolean(product.is_available);
+      productFormTitle.textContent = "แก้ไขสินค้า";
+      productSubmitButton.textContent = "บันทึกการแก้ไข";
+      productCancelEditButton.hidden = false;
+      setProductEditorAccess();
+      productNameInput.focus();
+      setProductMessage("กำลังแก้ไขสินค้า: " + product.name, "info");
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "merchant-danger";
+    deleteButton.textContent = "ลบ";
+    deleteButton.addEventListener("click", () => deleteProduct(product));
+    actions.append(editButton, deleteButton);
+    card.append(actions);
+  }
+  return card;
+}
+
+async function loadProducts() {
+  const storeId = selectedProductStoreId;
+  const requestSequence = ++productLoadSequence;
+  productList.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "merchant-loading";
+  loading.textContent = "กำลังโหลดสินค้า…";
+  productList.append(loading);
+  setProductEditorAccess();
+
+  if (!storeId) return;
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("id, business_id, name, description, sku, price, is_available, created_at, sort_order")
+    .eq("business_id", storeId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (requestSequence !== productLoadSequence || storeId !== selectedProductStoreId) return;
+  if (error) {
+    productList.replaceChildren();
+    setProductMessage("โหลดสินค้าไม่สำเร็จ กรุณาตรวจการเชื่อมต่อและสิทธิ์ RLS", "error");
+    return;
+  }
+
+  if (!products?.length) {
+    const empty = document.createElement("div");
+    empty.className = "merchant-empty";
+    empty.textContent = "ยังไม่มีสินค้าในร้านนี้ เริ่มเพิ่มสินค้าได้จากแบบฟอร์ม";
+    productList.replaceChildren(empty);
+    setProductMessage("");
+    return;
+  }
+
+  const cards = products.map(renderProductCard);
+  productList.replaceChildren(...cards);
+  setProductMessage("แสดงสินค้า " + products.length + " รายการ");
+}
+
+productStoreSelect.addEventListener("change", async () => {
+  selectedProductStoreId = productStoreSelect.value;
+  resetProductForm();
+  setProductMessage("");
+  await loadProducts();
+});
+
+productForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!canManageProducts() || isSavingProduct || !selectedProductStoreId) return;
+
+  const name = productNameInput.value.trim();
+  const sku = productSkuInput.value.trim();
+  const description = productDescriptionInput.value.trim();
+  const rawPrice = productPriceInput.value.trim();
+  const price = Number(rawPrice);
+
+  if (name.length < 1 || name.length > 120) {
+    setProductMessage("ชื่อสินค้าต้องมีความยาว 1–120 ตัวอักษร", "error");
+    productNameInput.focus();
+    return;
+  }
+  if (sku.length > 64 || description.length > 500) {
+    setProductMessage("รหัสสินค้าหรือรายละเอียดมีความยาวเกินกำหนด", "error");
+    return;
+  }
+  if (!rawPrice || !Number.isFinite(price) || price < 0 || price > 9999999999.99 ||
+      Math.abs(price * 100 - Math.round(price * 100)) > 0.000001) {
+    setProductMessage("กรุณากรอกราคาเป็นตัวเลขตั้งแต่ 0 บาท และไม่เกิน 2 ตำแหน่งทศนิยม", "error");
+    productPriceInput.focus();
+    return;
+  }
+
+  const payload = {
+    business_id: selectedProductStoreId,
+    name,
+    sku: sku || null,
+    description: description || null,
+    price,
+    is_available: productAvailableInput.checked
+  };
+
+  isSavingProduct = true;
+  setProductEditorAccess();
+  setProductMessage("");
+  try {
+    let result;
+    if (editingProductId) {
+      result = await supabase
+        .from("products")
+        .update(payload)
+        .eq("id", editingProductId)
+        .eq("business_id", selectedProductStoreId)
+        .select("id")
+        .maybeSingle();
+    } else {
+      result = await supabase
+        .from("products")
+        .insert(payload)
+        .select("id")
+        .maybeSingle();
+    }
+
+    if (result.error) throw result.error;
+    if (!result.data?.id) {
+      throw new Error("ไม่พบสินค้าหรือบัญชีนี้ไม่มีสิทธิ์จัดการสินค้า");
+    }
+    resetProductForm();
+    setProductMessage(editingProductId ? "บันทึกการแก้ไขสินค้าแล้ว" : "เพิ่มสินค้าเรียบร้อยแล้ว");
+    editingProductId = null;
+    await loadProducts();
+  } catch (error) {
+    const raw = String(error?.message ?? "").toLowerCase();
+    if (raw.includes("products_business_sku_uidx") || raw.includes("duplicate key")) {
+      setProductMessage("รหัสสินค้านี้ถูกใช้แล้วในร้านเดียวกัน กรุณาเปลี่ยนรหัส", "error");
+    } else if (raw.includes("row-level security") || raw.includes("permission")) {
+      setProductMessage("บัญชีนี้ไม่มีสิทธิ์จัดการสินค้าในร้านที่เลือก", "error");
+    } else {
+      setProductMessage("บันทึกสินค้าไม่สำเร็จ กรุณาตรวจข้อมูลและลองอีกครั้ง", "error");
+    }
+  } finally {
+    isSavingProduct = false;
+    setProductEditorAccess();
+  }
+});
+
+async function deleteProduct(product) {
+  if (!canManageProducts() || isSavingProduct || !selectedProductStoreId) return;
+  const confirmed = window.confirm("ต้องการลบสินค้า “" + product.name + "” ใช่หรือไม่? การลบนี้ไม่สามารถย้อนกลับได้");
+  if (!confirmed) return;
+
+  isSavingProduct = true;
+  setProductEditorAccess();
+  setProductMessage("");
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .delete()
+      .eq("id", product.id)
+      .eq("business_id", selectedProductStoreId)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data?.id) throw new Error("Product not found or access denied");
+    if (editingProductId === product.id) resetProductForm();
+    setProductMessage("ลบสินค้าเรียบร้อยแล้ว");
+    await loadProducts();
+  } catch (error) {
+    setProductMessage("ลบสินค้าไม่สำเร็จ หรือบัญชีนี้ไม่มีสิทธิ์จัดการสินค้า", "error");
+  } finally {
+    isSavingProduct = false;
+    setProductEditorAccess();
+  }
+}
+
+productCancelEditButton.addEventListener("click", () => {
+  resetProductForm();
+  setProductMessage("ยกเลิกการแก้ไขแล้ว", "info");
+});
+
+productRefreshButton.addEventListener("click", () => loadProducts());
 
 if (!isSupabaseConfigured) {
   configHelp.hidden = false;
