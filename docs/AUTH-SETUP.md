@@ -1,110 +1,86 @@
 # QR BUSINESS — Merchant Authentication Setup
 
-สถานะ: **มีโค้ดสมัครสมาชิก/เข้าสู่ระบบและหน้า Merchant Workspace แล้ว แต่ยังไม่ได้เชื่อมกับ Supabase Project ออนไลน์**
+สถานะ: **เชื่อมกับ Supabase Cloud Development Project แล้ว** โค้ดฝั่งหน้าเว็บและฐานข้อมูลพร้อมสำหรับการทดสอบ แต่ยังไม่ถือว่าผ่านการทดสอบสมัคร/ยืนยันอีเมลจริงจนกว่าจะตรวจ inbox และทดสอบในเบราว์เซอร์
 
-## 1. ฟังก์ชันที่มีในโค้ด
+## 1. ความสามารถของระบบ
 
 - สมัครด้วยอีเมลและรหัสผ่าน
-- ส่งอีเมลยืนยันก่อนเข้าสู่ระบบ (เมื่อเปิด Email Confirmations)
-- ขอส่งอีเมลยืนยันซ้ำได้ โดยไม่เปิดเผยว่าที่อยู่อีเมลมีบัญชีอยู่หรือไม่
-- เข้าสู่ระบบและออกจากระบบผ่าน Supabase Auth
-- ขออีเมลตั้งรหัสผ่านใหม่ และบันทึกรหัสผ่านใหม่จากลิงก์ยืนยัน
-- ตรวจ session และตรวจผู้ใช้กับ Auth ก่อนเปิดหน้า Merchant Dashboard
-- แสดงร้านที่ผู้ใช้มี membership เท่านั้น
-- จัดการสินค้าแบบ CRUD (เพิ่ม แก้ไข ลบ และดูรายการ) สำหรับ Owner/Manager; Staff ดูได้อย่างเดียว
-- ค้นหารายการสินค้าตามร้านที่เลือก และตรวจสิทธิ์ซ้ำด้วย RLS ทุกคำขอ
-- สร้างร้านผ่าน RPC `create_business`; ฐานข้อมูลกำหนดบทบาท Owner ให้ผู้สร้าง
-- ไม่รับ role จาก user metadata หรือค่าที่ผู้ใช้ส่งจากหน้าเว็บ
-- แสดงข้อมูลที่มาจากผู้ใช้ด้วย DOM text nodes ไม่แทรก HTML จากข้อมูลร้าน
+- ส่งและยืนยันอีเมลผ่าน Supabase Auth เมื่อเปิด Email Confirmations
+- ส่งอีเมลยืนยันซ้ำ โดยข้อความตอบกลับไม่เปิดเผยว่ามีบัญชีหรือไม่
+- เข้าสู่ระบบและออกจากระบบ
+- ขอรีเซ็ตรหัสผ่านและบันทึกรหัสผ่านใหม่
+- ตรวจ session และยืนยันผู้ใช้กับ Auth ก่อนเปิด Merchant Dashboard
+- แสดงร้านตาม membership ของผู้ใช้
+- Owner/Manager จัดการสินค้าแบบ CRUD; Staff ดูรายการได้อย่างเดียว
+- สร้างร้านผ่าน RPC โดยฐานข้อมูลกำหนด Owner จาก `auth.uid()`
+- ไม่ใช้ user metadata เป็นแหล่งตัดสินสิทธิ์ และไม่แทรกข้อมูลร้านจากผู้ใช้เป็น HTML
 
 ## 2. ไฟล์สำคัญ
 
 | ไฟล์ | หน้าที่ |
 |---|---|
-| `merchant-auth.html` / `merchant-auth.js` | สมัคร เข้าสู่ระบบ ลืมรหัสผ่าน และตั้งรหัสผ่านใหม่ |
-| `merchant-dashboard.html` / `merchant-dashboard.js` | ตรวจบัญชี แสดงร้าน และสร้างร้าน |
-| `supabase-client.js` | สร้าง Supabase client และตรวจ configuration |
-| `supabase-config.example.js` | ตัวอย่างค่าการเชื่อมต่อ |
-| `supabase-config.js` | ไฟล์เฉพาะเครื่อง ห้าม commit |
-| `merchant.css` | รูปแบบ responsive ของหน้าบัญชีและ Dashboard |
-| `supabase/config.toml` | เปิด local Auth และตั้งค่า redirect/email confirmation |
+| `merchant-auth.html` / `merchant-auth.js` | สมัคร เข้าสู่ระบบ ลืมรหัสผ่าน และ callback |
+| `merchant-dashboard.html` / `merchant-dashboard.js` | ตรวจบัญชี แสดงร้าน สร้างร้าน และ CRUD สินค้า |
+| `supabase-client.js` | สร้าง client และตรวจรูปแบบ config |
+| `supabase-config.public.js` | Project URL และ Publishable key สำหรับ Development project |
+| `supabase-config.js` | local override ที่ถูก ignore โดย Git; ไม่จำเป็นสำหรับการเชื่อมต่อปกติ |
+| `supabase/migrations/` | โครงสร้างฐานข้อมูลและ security hardening |
+| `supabase/tests/merchant_foundation.test.sql` | pgTAP tests สำหรับตารางและ RLS |
 
-## 3. เชื่อมกับ Supabase ในเครื่อง
+## 3. การเชื่อมต่อ Cloud Development
 
-ต้องติดตั้ง Supabase CLI และ Docker ก่อน จากนั้นเปิด Terminal ที่โฟลเดอร์ Repository:
+เว็บใช้ Project URL และ **Modern Publishable key** จาก `supabase-config.public.js` โดยค่าเหล่านี้เป็นข้อมูลที่ออกแบบมาให้ฝังใน client ได้ ความปลอดภัยของฐานข้อมูลยังต้องพึ่ง RLS และ grants ทุกตาราง
 
-```bash
-supabase start
-supabase status
-```
+- Project ref: `mgotsnnmpuiznrmwsqwv`
+- Region: `eu-west-1`
+- Project URL: `https://mgotsnnmpuiznrmwsqwv.supabase.co`
+- Dashboard: https://supabase.com/dashboard/project/mgotsnnmpuiznrmwsqwv
 
-1. อ่าน Project URL และ Publishable key ของ **local stack** จากผล `supabase status`.
-2. คัดลอก `supabase-config.example.js` เป็นไฟล์ชื่อ `supabase-config.js` ที่ root ของ Repository.
-3. ใส่ URL และ Publishable key จาก local stack ลงในไฟล์นั้น
-4. เปิดอีก Terminal แล้วรัน:
+ห้ามนำ Secret key หรือ legacy service_role key ไปไว้ใน HTML, JavaScript, Browser, repository, chat หรือภาพหน้าจอ ไฟล์ `supabase-config.js` ที่ถูก ignore ใช้เป็น local override เท่านั้นและไม่ควรใส่ Secret key เช่นกัน
 
-```bash
-python -m http.server 5500
-```
+## 4. การตั้งค่า Auth ที่ต้องตรวจใน Supabase Dashboard
 
-5. เปิด `http://127.0.0.1:5500/merchant-auth.html` ในเบราว์เซอร์
-6. เปิดกล่องอีเมลทดสอบใน local Mailpit: `http://127.0.0.1:54324` เพื่อกดยืนยันบัญชีหรือรีเซ็ตรหัสผ่าน
+เครื่องมือเชื่อมต่อปัจจุบันสามารถจัดการฐานข้อมูลและ migration ได้ แต่ไม่ได้เปิดหน้า Authentication URL Configuration หรือ SMTP settings เพื่อยืนยัน/แก้การตั้งค่าผู้ให้บริการอีเมลบน Cloud ให้ตรวจสิ่งต่อไปนี้ใน Dashboard ก่อนทดสอบอีเมลจริง:
 
-Local configuration อนุญาต redirect สำหรับ localhost และ 127.0.0.1 ที่พอร์ต 5500 และ 3000 เท่านั้น หากใช้พอร์ตอื่นต้องเพิ่ม URL อย่างชัดเจนใน `supabase/config.toml` แล้ว restart local stack
+1. Authentication → Providers → Email: เปิด Email provider และ **Email Confirmations** ควรเปิดอยู่ เพื่อไม่ให้ผู้ใช้เข้าสู่ระบบก่อนยืนยันอีเมล
+2. Authentication → URL Configuration: ระหว่างทดสอบบนเครื่อง เพิ่ม Redirect URLs แบบเจาะจง:
+   - `http://127.0.0.1:5500/merchant-auth.html`
+   - `http://localhost:5500/merchant-auth.html`
+   ตั้ง Site URL ให้ตรงกับ origin ที่ใช้ทดสอบ เช่น `http://127.0.0.1:5500`
+3. เมื่อนำขึ้นโฮสต์ภายหลัง ให้เพิ่ม URL แบบ HTTPS เฉพาะโดเมนจริงและเส้นทาง callback เช่น `https://YOUR-DOMAIN/merchant-auth.html` และเปลี่ยน Site URL เป็นโดเมนนั้น ห้ามใช้ wildcard ที่กว้างเกินไป
+4. Authentication → Settings / Password: ตั้งความยาวรหัสผ่านขั้นต่ำอย่างน้อย 10 ตัวอักษรให้ตรงกับแบบฟอร์ม
+5. ตรวจอีเมลส่งออกก่อนใช้กับผู้ใช้จริง: ผู้ส่งเริ่มต้นของ Supabase มีข้อจำกัด ควรตั้ง SMTP ของผู้ให้บริการที่เชื่อถือได้และยืนยัน sender/domain ก่อนเปิดสมัครสาธารณะ
+6. ยังไม่มีโดเมนเว็บไซต์ที่เผยแพร่ ดังนั้นยังไม่ควรตั้ง URL callback ของ Production หรือเปิด public signup
 
-หากไม่มี Docker/CLI ในอุปกรณ์ที่ใช้ สามารถเปิด Repository จากคอมพิวเตอร์ที่มีเครื่องมือดังกล่าว แต่ห้ามนำ local secret หรือ service key ไปวางใน browser config
+## 5. Security hardening ของฐานข้อมูล
 
-## 4. เชื่อมกับ Supabase Project ออนไลน์ (ยังไม่ได้ทำ)
+- ตาราง `businesses`, `business_memberships`, `product_categories`, `products`, และ `product_costs` เปิด RLS ครบทั้ง 5 ตาราง
+- `product_costs` จำกัดการอ่าน/แก้ไขไว้กับ Owner/Manager เท่านั้น
+- ผู้ใช้ไม่สามารถเขียน membership หรือกำหนด role ให้ตัวเองโดยตรง
+- ฟังก์ชันสิทธิ์สูง `private.create_business` อยู่ใน schema `private` ซึ่งไม่ใช่ schema ที่เปิดผ่าน Data API; จำกัด EXECUTE ให้ authenticated และตรวจ `auth.uid()` ในตัวฟังก์ชัน
+- `public.create_business` เป็น `SECURITY INVOKER` wrapper สำหรับเรียกจากเว็บ และไม่ให้สิทธิ์ anon
+- หลังย้ายฟังก์ชัน Supabase Security Advisor ไม่แสดง Security Warning เดิม (ผลตรวจล่าสุด: ไม่มี finding ระดับ info ขึ้นไปในหมวด Security)
+- ห้ามฝัง Secret key หรือ service_role key ใน client; ใช้เฉพาะ Publishable key
 
-เมื่อพร้อมเชื่อมระบบออนไลน์ ให้สร้าง **Development Project** แยกจาก Production ก่อน แล้ว:
+## 6. สิ่งที่ตรวจสอบแล้วและสิ่งที่ยังค้าง
 
-1. ใช้ Project URL และ Publishable key จาก Connect dialog ของ Supabase
-2. ใส่ค่าเหล่านี้ใน `supabase-config.js` ในเครื่องเท่านั้น
-3. ใน Supabase Dashboard เปิด Authentication → Providers → Email และเปิด Email Confirmations
-4. ใน Authentication → URL Configuration ตั้ง Site URL เป็นโดเมนจริง และเพิ่ม Redirect URL แบบตรงกับหน้าที่ใช้ยืนยันบัญชี เช่น `https://YOUR-DOMAIN/merchant-auth.html`
-5. กำหนด minimum password length อย่างน้อย 10 ตัวอักษรใน Auth security settings ให้ตรงกับแบบฟอร์ม
-6. ตั้งค่า SMTP ที่เชื่อถือได้ก่อนส่งอีเมลให้ผู้ใช้จริง และตรวจ sender/domain
-7. ตรวจ migration ใน branch และ backup ก่อนใช้คำสั่งเชื่อม/อัปเดตฐานข้อมูลระยะไกล
+ตรวจสอบแล้ว:
+- Development project มีสถานะ `ACTIVE_HEALTHY`
+- Migration merchant foundation และ migration ย้าย `create_business` เข้า private ถูกบันทึกใน Cloud
+- ตาราง merchant ทั้ง 5 ตารางมี RLS เปิดใช้งาน
+- GitHub Actions workflow `53078108344` ผ่านขั้นตอน migration และ database/RLS tests บน Local Supabase
+- Supabase Security Advisor ไม่แสดง Warning เดิมหลังแก้
 
-ห้ามใช้ wildcard redirect กว้างเกินจำเป็นใน Production ให้เพิ่มเฉพาะโดเมนและเส้นทางที่ควบคุมได้
+ยังต้องทดสอบ:
+- สมัครสมาชิกด้วยที่อยู่อีเมลทดสอบที่เข้าถึงได้จริง และรับอีเมลยืนยัน
+- ยืนยันว่า login ก่อนกดยืนยันอีเมลถูกปฏิเสธ และ login หลังยืนยันสำเร็จ
+- ทดสอบ sign out และเข้าหน้า Dashboard โดยตรงหลังออกจากระบบ
+- ทดสอบ Owner A ไม่สามารถอ่าน/เพิ่ม/แก้ไข/ลบข้อมูลของ B ผ่าน Cloud API
+- ทดสอบเพิ่ม แก้ไข และลบสินค้าในร้าน A ผ่านหน้าเว็บจริง
+- ทดสอบ password recovery, rate limits และเส้นทาง callback ในเบราว์เซอร์
 
-ตัวอย่างคำสั่งที่ต้องใช้เมื่อผ่านการตรวจและเลือก Development Project แล้วเท่านั้น:
+การทดสอบอีเมลจริงต้องมี inbox สำหรับบัญชีทดสอบที่ผู้ใช้ควบคุมเอง ไม่ควรส่งข้อมูลรับรองหรือรหัสผ่านให้ผู้ช่วย
 
-```bash
-supabase login
-supabase link --project-ref YOUR_PROJECT_REF
-supabase db push
-```
+## 7. ขอบเขตก่อน Production
 
-**คำสั่งเหล่านี้ยังไม่ได้ถูกรันในงานนี้** ไม่มี Project ออนไลน์ถูกสร้าง เชื่อม หรือแก้ไขจากรอบนี้
-
-## 5. กติกาความปลอดภัย
-
-- ใช้เฉพาะ Publishable key ใน Browser; key นี้ระบุตัวโครงการ ไม่ใช่ตัวอนุญาตอ่านทุกแถว ความปลอดภัยยังขึ้นกับ RLS และสิทธิ์ฐานข้อมูล
-- ห้ามใส่ Secret key หรือ service_role key ใน `supabase-config.js`, HTML, JavaScript, GitHub หรือภาพหน้าจอ เพราะ key เหล่านี้สามารถข้าม RLS ได้
-- `supabase-config.js` ถูกเพิ่มใน `.gitignore`; ตรวจ git status ก่อน commit ทุกครั้ง
-- ไม่บันทึกรหัสผ่านด้วย localStorage, sessionStorage หรือฐานข้อมูลของแอป; จัดการโดย Supabase Auth เท่านั้น
-- ห้ามสร้าง membership หรือกำหนด role ผ่าน user metadata; การสร้างร้านใช้ RPC ที่กำหนด Owner จาก auth.uid()
-- หน้า Dashboard โหลด user ที่ตรวจสอบจาก Auth และอ่าน membership ของ user คนนั้น แล้ว RLS ตรวจสิทธิ์ซ้ำที่ฐานข้อมูล
-- ไม่เก็บข้อมูลลูกค้า/การชำระเงิน/คำสั่งซื้อจริงในระบบนี้ ณ เวลานี้
-- ก่อนเปิดสมัครสาธารณะ ให้ตั้ง rate limits, ตรวจ email delivery, เพิ่ม abuse protection/CAPTCHA เมื่อเหมาะสม และทดสอบ recovery/redirect บนโดเมนจริง
-
-## 6. Checklist ทดสอบก่อนเปิดใช้งาน
-
-- [ ] สมัครด้วยอีเมลทดสอบ
-- [ ] ไม่สามารถเข้าสู่ระบบก่อนยืนยันอีเมล (เมื่อเปิด confirmation)
-- [ ] ขอส่งอีเมลยืนยันซ้ำได้ และ redirect กลับมาที่หน้าบัญชีถูกต้อง
-- [ ] ยืนยันอีเมลแล้วเข้าสู่ระบบได้
-- [ ] เข้าสู่ระบบผิด แสดงข้อความทั่วไปโดยไม่เปิดเผยว่ามีอีเมลนั้นในระบบหรือไม่
-- [ ] ขอ reset password และตั้งรหัสใหม่ได้
-- [ ] Dashboard ไม่เปิดให้ผู้ที่ไม่มี session
-- [ ] สร้างร้านสำเร็จและได้ Owner membership
-- [ ] บัญชีทดสอบที่สองไม่เห็นร้านส่วนตัวหรือสินค้าของบัญชีแรก
-- [ ] เจ้าของร้าน A ไม่สามารถเพิ่ม แก้ไข หรือลบสินค้าของร้าน B
-- [ ] Owner/Manager จัดการสินค้าในร้านของตนได้; Staff อ่านได้อย่างเดียว
-- [ ] Sign out แล้วกลับมาเข้าหน้า Dashboard โดยตรงไม่ได้
-- [ ] ตรวจ Git status ว่าไม่มี `supabase-config.js` หรือ secrets ถูก commit
-
-## 7. ขอบเขตที่ยังไม่รวม
-
-ยังไม่มีระบบเชิญพนักงาน/เปลี่ยนบทบาท, MFA, การจัดการโปรไฟล์เต็มรูปแบบ, การลบบัญชี, การเชื่อม Google login, หน้าจัดการสินค้า, หน้าร้านสาธารณะ และระบบคำสั่งซื้อจริง ส่วนการทดสอบ CI ในปัจจุบันตรวจ syntax ของ JavaScript และ migration/RLS ใน Local Supabase แต่ยังไม่ใช่ browser end-to-end test กับอีเมลจริง
+ยังไม่เปิดเว็บไซต์เป็นระบบร้านค้าจริง ไม่รับออเดอร์หรือชำระเงินจริง และไม่ควรใช้เก็บข้อมูลลูกค้าจริง ต้องผ่าน Auth/Email end-to-end, multi-tenant authorization, CRUD browser tests, abuse protection/CAPTCHA ตามความเหมาะสม, logging/monitoring, backup/restore, privacy review และแยก Production project ออกจาก Development ก่อน
