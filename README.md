@@ -20,7 +20,7 @@ Open `http://127.0.0.1:5500/index.html` to try the static catalog demo. To test 
 ## Merchant accounts and workspace
 
 - `merchant-auth.html` — email sign-up, sign-in, email confirmation callback, forgot password, and password recovery.
-- `merchant-dashboard.html` — protected merchant workspace, membership-based store list, and store creation through the database RPC.
+- `merchant-dashboard.html` — protected merchant workspace, membership-based store list, store creation, and tenant-scoped product CRUD for owners/managers.
 - `supabase-client.js` — shared Supabase client; browser config is read from a local, ignored `supabase-config.js`.
 - `merchant.css` — responsive account and workspace styling.
 
@@ -38,7 +38,7 @@ This is a static front-end demonstration, not a live ordering service. Demo orde
 
 On the `menu.html` demo, use sample information only; do not enter customer details, passwords, or payment information there. The separate merchant account pages are designed for Supabase Auth credentials after a project has been configured. No payment processing is connected.
 
-The sample catalog illustrates both restaurant products and general retail items. The merchant account screens and store-creation flow are implemented but require a Supabase project and local configuration before use. Product management screens, staff invitations, production order delivery, and production analytics are not connected.
+The sample catalog illustrates both restaurant products and general retail items. The merchant account screens and store-creation flow are implemented but require a Supabase project and local configuration before use. Product CRUD is implemented for merchant owners/managers and protected by RLS. Category management, product image uploads, staff invitations, production order delivery, and production analytics are not connected.
 
 Product photos currently load from third-party Unsplash image URLs. Their licensing, commercial-use suitability, and long-term availability must be reviewed and cleared before commercial use.
 
