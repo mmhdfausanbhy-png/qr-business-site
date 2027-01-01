@@ -1,0 +1,76 @@
+name: QR BUSINESS Staging
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/growth-platform-prototype
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: qr-business-staging-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy-staging:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v4
+
+      - name: Prepare staging-only site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+
+          cp merchant-auth.html merchant-auth.js \
+             merchant-dashboard.html merchant-dashboard.js \
+             merchant.css supabase-client.js supabase-config.public.js \
+             _site/
+
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="th">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="robots" content="noindex,nofollow,noarchive">
+            <meta http-equiv="refresh" content="0; url=merchant-auth.html">
+            <title>QR BUSINESS Staging</title>
+          </head>
+          <body>
+            <p>QR BUSINESS Staging — <a href="merchant-auth.html">เปิดหน้าทดสอบบัญชีร้านค้า</a></p>
+          </body>
+          </html>
+          HTML
+
+          cat > _site/robots.txt <<'ROBOTS'
+          User-agent: *
+          Disallow: /
+          ROBOTS
+
+          for page in _site/merchant-auth.html _site/merchant-dashboard.html; do
+            sed -i '/<meta name="viewport"/a\  <meta name="robots" content="noindex,nofollow,noarchive">' "$page"
+          done
+
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload staging artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy staging site
+        id: deployment
+        uses: actions/deploy-pages@v4
