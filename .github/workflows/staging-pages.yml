@@ -52,8 +52,8 @@ jobs:
               content = page.read_text(encoding="utf-8")
               if 'name="robots"' not in content:
                   content = content.replace(
-                      '<meta name="viewport"',
-                      '<meta name="robots" content="noindex,nofollow,noarchive">\\n<meta name="viewport"',
+                      "<head>",
+                      "<head>" + chr(10) + '  <meta name="robots" content="noindex,nofollow,noarchive">',
                       1,
                   )
                   page.write_text(content, encoding="utf-8")
