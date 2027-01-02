@@ -32,35 +32,22 @@ jobs:
           set -euo pipefail
           mkdir -p _site
 
-          cp merchant-auth.html merchant-auth.js \
-             merchant-dashboard.html merchant-dashboard.js \
-             merchant.css supabase-client.js supabase-config.public.js \
-             store.html storefront.js storefront.css storefront-utils.mjs \
+          cp index.html menu.html growth-studio.html \\
+             merchant-auth.html merchant-auth.js \\
+             merchant-dashboard.html merchant-dashboard.js \\
+             merchant.css supabase-client.js supabase-config.public.js \\
+             store.html storefront.js storefront.css storefront-utils.mjs \\
              _site/
-
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="th">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width,initial-scale=1">
-            <meta name="robots" content="noindex,nofollow,noarchive">
-            <meta http-equiv="refresh" content="0; url=merchant-auth.html">
-            <title>QR BUSINESS Staging</title>
-          </head>
-          <body>
-            <p>QR BUSINESS Staging — <a href="merchant-auth.html">เปิดหน้าทดสอบบัญชีร้านค้า</a></p>
-          </body>
-          </html>
-          HTML
 
           cat > _site/robots.txt <<'ROBOTS'
           User-agent: *
           Disallow: /
           ROBOTS
 
-          for page in _site/merchant-auth.html _site/merchant-dashboard.html; do
-            sed -i '/<meta name="viewport"/a\  <meta name="robots" content="noindex,nofollow,noarchive">' "$page"
+          for page in _site/*.html; do
+            if ! grep -q '<meta name="robots"' "$page"; then
+              sed -i '/<meta name="viewport"/a\\  <meta name="robots" content="noindex,nofollow,noarchive">' "$page"
+            fi
           done
 
           touch _site/.nojekyll
