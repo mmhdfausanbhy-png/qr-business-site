@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="แดชบอร์ดจัดการร้านค้า QR BUSINESS">
+  <title>แดชบอร์ดร้านค้า | QR BUSINESS</title>
+  <link rel="stylesheet" href="merchant.css">
+</head>
+<body>
+  <header class="merchant-wrap merchant-header">
+    <a class="merchant-brand" href="index.html">QR <span>BUSINESS</span></a>
+    <div class="merchant-header-actions">
+      <a class="merchant-link" href="index.html">หน้าหลัก</a>
+      <button class="merchant-secondary" id="sign-out" type="button">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main class="merchant-wrap merchant-main">
+    <div class="merchant-eyebrow">MERCHANT WORKSPACE</div>
+    <h1 class="merchant-title">แดชบอร์ดร้านค้า</h1>
+    <p class="merchant-subtitle">จัดการร้านที่บัญชีนี้ได้รับสิทธิ์ ข้อมูลแต่ละร้านถูกจำกัดด้วยสิทธิ์ฝั่งฐานข้อมูล</p>
+
+    <div class="merchant-grid">
+      <section class="merchant-panel">
+        <h2>ร้านค้าของฉัน</h2>
+        <p class="merchant-user-email" id="current-user">กำลังตรวจสอบบัญชี…</p>
+        <div class="merchant-message" id="dashboard-message" role="status" aria-live="polite"></div>
+        <div class="merchant-store-list" id="store-list" aria-live="polite">
+          <div class="merchant-loading">กำลังโหลดข้อมูลร้าน…</div>
+        </div>
+        <div class="merchant-config-help" id="config-help" hidden>
+          <strong>ยังไม่พบการตั้งค่า Supabase ที่ถูกต้อง</strong><br>
+          ตรวจสอบไฟล์ <code>supabase-config.public.js</code> ว่ามี Project URL และ Modern Publishable key ที่ใช้งานได้
+          <br><a href="docs/AUTH-SETUP.md">อ่านคู่มือการตั้งค่า</a>
+        </div>
+      </section>
+
+      <section class="merchant-panel">
+        <h2>สร้างร้านใหม่</h2>
+        <p class="merchant-small-note">ผู้สร้างจะได้รับบทบาท Owner โดยอัตโนมัติผ่านฟังก์ชันฐานข้อมูล ไม่สามารถเลือกบทบาทให้ตัวเองจากหน้าเว็บได้</p>
+        <form id="create-store-form">
+          <label class="merchant-field" for="store-name">ชื่อร้าน</label>
+          <input class="merchant-input" id="store-name" name="name" maxlength="100"
+            placeholder="เช่น Rizkee Cafe" autocomplete="organization" required>
+
+          <label class="merchant-field" for="store-slug">รหัสลิงก์ร้าน (ภาษาอังกฤษ)</label>
+          <input class="merchant-input" id="store-slug" name="slug" maxlength="48"
+            pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="เช่น rizkee-cafe-a1b2" required>
+          <p class="merchant-small-note">ใช้ a-z ตัวเลข และขีดกลางเท่านั้น ระบบจะสร้างรหัสแนะนำให้เมื่อกรอกชื่อร้าน</p>
+
+          <label class="merchant-field" for="store-type">ประเภทร้าน</label>
+          <select class="merchant-select" id="store-type" name="type">
+            <option value="restaurant">ร้านอาหาร</option>
+            <option value="cafe">คาเฟ่ / เครื่องดื่ม</option>
+            <option value="retail">ร้านค้าทั่วไป</option>
+            <option value="service">ธุรกิจบริการ</option>
+            <option value="other">อื่น ๆ</option>
+          </select>
+
+          <button class="merchant-primary" id="create-store-submit" type="submit">สร้างร้านค้า</button>
+        </form>
+        <div class="merchant-message" id="create-store-message" role="status" aria-live="polite"></div>
+        <hr class="merchant-divider">
+        <p class="merchant-small-note">ระบบบัญชีและการจัดการสินค้าเชื่อมกับ Development Database แล้ว แต่ยังอยู่ระหว่างทดสอบก่อนเปิดให้ร้านค้าใช้งานจริง</p>
+      </section>
+    </div>
+
+    <section class="merchant-panel merchant-product-panel" id="product-manager" aria-labelledby="product-manager-title">
+      <div class="merchant-product-heading">
+        <div>
+          <h2 id="product-manager-title">จัดการสินค้า</h2>
+          <p class="merchant-small-note">เพิ่ม แก้ไข และลบสินค้าในร้านที่เลือก ข้อมูลจะถูกตรวจสิทธิ์ซ้ำที่ฐานข้อมูล</p>
+        </div>
+        <label class="merchant-product-store" for="product-store-select">
+          <span class="merchant-field">เลือกร้านค้า</span>
+          <select class="merchant-select" id="product-store-select" disabled>
+            <option value="">กำลังโหลดร้านค้า…</option>
+          </select>
+        </label>
+      </div>
+      <div class="merchant-message" id="product-message" role="status" aria-live="polite"></div>
+      <div class="merchant-product-layout">
+        <form id="product-form" class="merchant-product-form">
+          <h3 id="product-form-title">เพิ่มสินค้าใหม่</h3>
+          <label class="merchant-field" for="product-name">ชื่อสินค้า</label>
+          <input class="merchant-input" id="product-name" name="name" maxlength="120" required disabled>
+          <label class="merchant-field" for="product-sku">รหัสสินค้า (ไม่บังคับ)</label>
+          <input class="merchant-input" id="product-sku" name="sku" maxlength="64" autocomplete="off" disabled>
+          <label class="merchant-field" for="product-description">รายละเอียด (ไม่บังคับ)</label>
+          <textarea class="merchant-input merchant-textarea" id="product-description" name="description" maxlength="500" rows="3" disabled></textarea>
+          <label class="merchant-field" for="product-price">ราคา (บาท)</label>
+          <input class="merchant-input" id="product-price" name="price" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" required disabled>
+          <label class="merchant-checkbox" for="product-available">
+            <input id="product-available" name="is_available" type="checkbox" checked disabled>
+            <span>พร้อมจำหน่าย</span>
+          </label>
+          <div class="merchant-product-actions">
+            <button class="merchant-primary" id="product-submit" type="submit" disabled>เพิ่มสินค้า</button>
+            <button class="merchant-secondary" id="product-cancel-edit" type="button" hidden>ยกเลิกแก้ไข</button>
+          </div>
+          <p class="merchant-small-note" id="product-readonly-note" hidden>บัญชีบทบาทพนักงานสามารถดูรายการสินค้าได้ แต่ไม่มีสิทธิ์เพิ่ม แก้ไข หรือลบสินค้า</p>
+        </form>
+        <div class="merchant-product-results">
+          <div class="merchant-product-results-heading">
+            <h3>รายการสินค้า</h3>
+            <button class="merchant-secondary" id="product-refresh" type="button" disabled>รีเฟรช</button>
+          </div>
+          <div class="merchant-product-list" id="product-list" aria-live="polite">
+            <div class="merchant-empty">เลือกร้านค้าที่ต้องการจัดการสินค้า</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="merchant-footer">QR BUSINESS · Merchant Workspace · ใช้ข้อมูลร้านภายใต้สิทธิ์บัญชีของคุณเท่านั้น</footer>
+  <script type="module" src="merchant-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Local browser-side Supabase project configuration (never commit local credentials).
+/supabase-config.js
+
+# Local environment files.
+.env
+.env.*
+!.env.example

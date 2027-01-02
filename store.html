@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="หน้าร้านดิจิทัล QR BUSINESS">
+  <title>หน้าร้าน | QR BUSINESS</title>
+  <link rel="stylesheet" href="storefront.css">
+</head>
+<body>
+  <header class="store-topbar">
+    <a class="store-brand" href="index.html">QR <span>BUSINESS</span></a>
+    <span class="store-topbar-label">DIGITAL STORE</span>
+  </header>
+  <main class="store-shell">
+    <section class="store-hero" id="store-header" hidden>
+      <p class="store-eyebrow">WELCOME TO OUR STORE</p>
+      <p class="store-type" id="store-type"></p>
+      <h1 id="store-name"></h1>
+      <p class="store-description" id="store-description"></p>
+      <div class="store-hero-rule"></div>
+    </section>
+    <div class="store-status" id="page-status" role="status" aria-live="polite">กำลังเตรียมหน้าร้าน…</div>
+    <section class="store-menu" aria-label="รายการสินค้า">
+      <div class="store-section-heading">
+        <div>
+          <p class="store-eyebrow">OUR SELECTION</p>
+          <h2>เมนูของร้าน</h2>
+        </div>
+        <span class="store-section-note">ข้อมูลจากร้านค้าโดยตรง</span>
+      </div>
+      <nav class="store-categories" id="category-bar" aria-label="หมวดหมู่สินค้า" hidden></nav>
+      <div class="store-product-grid" id="product-grid" aria-live="polite"></div>
+    </section>
+    <aside class="store-next-step">
+      <strong>กำลังพัฒนาต่อ</strong>
+      <p>ระบบสั่งอาหารออนไลน์และเรียกพนักงานจะเปิดให้ใช้งานหลังผ่านการทดสอบความปลอดภัย</p>
+    </aside>
+  </main>
+  <footer class="store-footer">QR BUSINESS · DIGITAL STORE</footer>
+  <script type="module" src="storefront.js"></script>
+</body>
+</html>

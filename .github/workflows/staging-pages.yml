@@ -1,0 +1,75 @@
+name: QR BUSINESS Staging
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/growth-platform-prototype
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: qr-business-staging-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy-staging:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v7
+
+      - name: Prepare staging-only site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+
+          cp index.html _site/
+          cp menu.html _site/
+          cp growth-studio.html _site/
+          cp merchant-auth.html merchant-auth.js _site/
+          cp merchant-dashboard.html merchant-dashboard.js _site/
+          cp merchant.css supabase-client.js supabase-config.public.js _site/
+          cp store.html storefront.js storefront.css storefront-utils.mjs _site/
+
+          cat > _site/robots.txt <<'ROBOTS'
+          User-agent: *
+          Disallow: /
+          ROBOTS
+
+          python - <<'PY'
+          from pathlib import Path
+
+          for page in Path("_site").glob("*.html"):
+              content = page.read_text(encoding="utf-8")
+              if 'name="robots"' not in content:
+                  content = content.replace(
+                      "<head>",
+                      "<head>" + chr(10) + '  <meta name="robots" content="noindex,nofollow,noarchive">',
+                      1,
+                  )
+                  page.write_text(content, encoding="utf-8")
+          PY
+
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload staging artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          include-hidden-files: true
+
+      - name: Deploy staging site
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,65 @@
+name: Database quality checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "merchant-auth.html"
+      - "merchant-auth.js"
+      - "merchant-dashboard.html"
+      - "merchant-dashboard.js"
+      - "supabase-client.js"
+      - "supabase-config.example.js"
+      - "merchant.css"
+      - "scripts/check-merchant-auth.mjs"
+      - "docs/AUTH-SETUP.md"
+      - ".github/workflows/database-quality.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/database-quality.yml"
+      - "merchant-auth.html"
+      - "merchant-auth.js"
+      - "merchant-dashboard.html"
+      - "merchant-dashboard.js"
+      - "supabase-client.js"
+      - "supabase-config.example.js"
+      - "merchant.css"
+      - "scripts/check-merchant-auth.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  database-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+
+      - name: Validate Supabase configuration
+        run: supabase config validate
+
+      - name: Check browser JavaScript syntax
+        run: |
+          node --input-type=module --check < supabase-client.js
+          node --input-type=module --check < merchant-auth.js
+          node --input-type=module --check < merchant-dashboard.js
+          node scripts/check-merchant-auth.mjs
+
+      - name: Start local Supabase stack
+        run: supabase start
+
+      - name: Apply migrations to local database
+        run: supabase db reset
+
+      - name: Run database and RLS tests
+        run: supabase test db
