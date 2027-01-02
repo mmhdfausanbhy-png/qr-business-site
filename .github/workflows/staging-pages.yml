@@ -32,23 +32,32 @@ jobs:
           set -euo pipefail
           mkdir -p _site
 
-          cp index.html menu.html growth-studio.html \\
-             merchant-auth.html merchant-auth.js \\
-             merchant-dashboard.html merchant-dashboard.js \\
-             merchant.css supabase-client.js supabase-config.public.js \\
-             store.html storefront.js storefront.css storefront-utils.mjs \\
-             _site/
+          cp index.html _site/
+          cp menu.html _site/
+          cp growth-studio.html _site/
+          cp merchant-auth.html merchant-auth.js _site/
+          cp merchant-dashboard.html merchant-dashboard.js _site/
+          cp merchant.css supabase-client.js supabase-config.public.js _site/
+          cp store.html storefront.js storefront.css storefront-utils.mjs _site/
 
           cat > _site/robots.txt <<'ROBOTS'
           User-agent: *
           Disallow: /
           ROBOTS
 
-          for page in _site/*.html; do
-            if ! grep -q '<meta name="robots"' "$page"; then
-              sed -i '/<meta name="viewport"/a\\  <meta name="robots" content="noindex,nofollow,noarchive">' "$page"
-            fi
-          done
+          python - <<'PY'
+          from pathlib import Path
+
+          for page in Path("_site").glob("*.html"):
+              content = page.read_text(encoding="utf-8")
+              if 'name="robots"' not in content:
+                  content = content.replace(
+                      '<meta name="viewport"',
+                      '<meta name="robots" content="noindex,nofollow,noarchive">\\n<meta name="viewport"',
+                      1,
+                  )
+                  page.write_text(content, encoding="utf-8")
+          PY
 
           touch _site/.nojekyll
 
@@ -59,6 +68,7 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          include-hidden-files: true
 
       - name: Deploy staging site
         id: deployment
